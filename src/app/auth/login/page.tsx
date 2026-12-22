@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Eye, EyeOff, Mail, Lock, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
+import { verifyAnyAuthenticator } from '@/lib/mfa';
 import { loginSchema, firstError } from '@/lib/validation';
 import { authRedirect, errorMessage, safeNext } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,7 @@ function LoginForm() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mfa, setMfa] = useState<{ factorId: string } | null>(null);
+  const [mfa, setMfa] = useState(false);
   const [code, setCode] = useState('');
   const [unconfirmed, setUnconfirmed] = useState(false);
 
@@ -47,9 +48,7 @@ function LoginForm() {
       // التحقق الثنائي إن كان مفعّلًا
       const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
       if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
-        const { data: f } = await sb.auth.mfa.listFactors();
-        const totp = f?.totp?.[0];
-        if (totp) { setMfa({ factorId: totp.id }); setLoading(false); return; }
+        setMfa(true); setLoading(false); return;
       }
       toast.success('مرحبًا بعودتك');
       router.replace(next); router.refresh();
@@ -62,13 +61,10 @@ function LoginForm() {
   async function verifyMfa(e: React.FormEvent) {
     e.preventDefault();
     if (!mfa) return;
-    setLoading(true);
-    const sb = getSupabase();
+    setLoading(true); setError(null);
     try {
-      const { data: ch, error: e1 } = await sb.auth.mfa.challenge({ factorId: mfa.factorId });
-      if (e1) return setError(errorMessage(e1));
-      const { error: e2 } = await sb.auth.mfa.verify({ factorId: mfa.factorId, challengeId: ch.id, code: code.trim() });
-      if (e2) return setError('رمز التحقق غير صحيح');
+      const failed = await verifyAnyAuthenticator(getSupabase().auth, code);
+      if (failed) { setCode(''); return setError(failed); }
       router.replace(next); router.refresh();
     } catch (err) {
       setError(errorMessage(err));
@@ -82,7 +78,7 @@ function LoginForm() {
       <form onSubmit={verifyMfa} className="space-y-5">
         <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600"><ShieldCheck className="h-7 w-7" /></div>
         <h1 className="text-3xl font-extrabold">التحقق الثنائي</h1>
-        <p className="text-ink-soft">أدخل الرمز من تطبيق المصادقة.</p>
+        <p className="text-ink-soft">أدخل الرمز من تطبيق المصادقة. يُقبل الرمز من أي بريد ربطته بحسابك.</p>
         <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} className="text-center text-2xl tracking-[.5em]" dir="ltr" autoFocus />
         {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
         <Button className="w-full" size="lg" loading={loading} disabled={code.length !== 6}>تحقق</Button>

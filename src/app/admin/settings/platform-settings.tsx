@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Banknote, Coins, ShieldCheck, Truck } from 'lucide-react';
 import { toast } from 'sonner';
@@ -88,7 +89,10 @@ export function PlatformSettings() {
       <section className="card space-y-3 p-5">
         <h2 className="flex items-center gap-2 font-bold"><ShieldCheck className="h-5 w-5 text-brand-600" /> الأمان</h2>
         {bool('admin_mfa_required', 'إلزام التحقق الثنائي لكل حسابات الإدارة', 'لن تعمل أي صلاحية إدارية دون رمز التطبيق. فعّله لحسابك أولًا.')}
-        <Button loading={busy === 'sec'} onClick={() => save(['admin_mfa_required'], 'sec')}>حفظ</Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button loading={busy === 'sec'} onClick={() => save(['admin_mfa_required'], 'sec')}>حفظ</Button>
+          <Link href="/account/security" className="text-sm font-bold text-brand-600 underline">إدارة أجهزة المصادقة وربط أكثر من بريد</Link>
+        </div>
       </section>
 
       <Currencies />

@@ -39,7 +39,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const needsMfa = ctx?.mfa.enrolled && ctx.mfa.aal !== 'aal2';
   // عند تفعيل «إلزام التحقق الثنائي» تُحجب اللوحة كليًا عن أي جلسة إدارية لم تكمل aal2 (والخادم يرفض الإجراءات أصلًا)
   if (ctx?.mfa.required && ctx.mfa.aal !== 'aal2') {
-    return <div className="container py-16"><EmptyState icon={<ShieldAlert />} title="التحقق الثنائي إلزامي" text={ctx.mfa.enrolled ? 'سجّل الخروج ثم الدخول مجددًا وأدخل رمز التطبيق للوصول إلى لوحة الإدارة.' : 'فعّل التحقق الثنائي لحسابك أولًا ثم أعد تسجيل الدخول.'} action={<Link href="/account/security"><Button>إعدادات الأمان</Button></Link>} /></div>;
+    return <div className="container py-16"><EmptyState icon={<ShieldAlert />} title="التحقق الثنائي إلزامي" text={ctx.mfa.enrolled ? 'أدخل رمز التطبيق في صفحة الأمان للوصول إلى لوحة الإدارة.' : 'فعّل التحقق الثنائي لحسابك أولًا ثم أعد تسجيل الدخول.'} action={<Link href="/account/security"><Button>إعدادات الأمان</Button></Link>} /></div>;
   }
   return (
     <DashboardShell title="لوحة الإدارة" nav={nav} accent="from-slate-900 to-brand-900" header={
@@ -54,7 +54,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/account/security" className="mr-auto font-bold underline">تفعيل الآن</Link>
         </div>
       )}
-      {needsMfa && <div className="mb-6 rounded-2xl bg-red-50 p-4 text-sm text-red-700">جلستك الحالية لم تُكمل التحقق الثنائي؛ سجّل الخروج والدخول مجددًا لتنفيذ الإجراءات الإدارية.</div>}
+      {needsMfa && <div className="mb-6 rounded-2xl bg-red-50 p-4 text-sm text-red-700">جلستك الحالية لم تُكمل التحقق الثنائي؛ <Link href="/account/security" className="font-bold underline">أدخل الرمز الآن</Link> لتنفيذ الإجراءات الإدارية.</div>}
       {children}
     </DashboardShell>
   );
