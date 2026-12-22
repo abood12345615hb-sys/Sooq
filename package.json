@@ -1,0 +1,44 @@
+{
+  "name": "sawqy",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "node scripts/fetch-vision-model.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.5.2",
+    "@supabase/supabase-js": "2.46.1",
+    "clsx": "2.1.1",
+    "firebase": "^11.0.0",
+    "framer-motion": "11.15.0",
+    "lucide-react": "0.469.0",
+    "next": "^15.5.7",
+    "onnxruntime-common": "1.31.1",
+    "onnxruntime-node": "1.31.1",
+    "onnxruntime-web": "1.31.1",
+    "react": "^19.1.2",
+    "react-dom": "^19.1.2",
+    "server-only": "0.0.1",
+    "sharp": "0.35.6",
+    "sonner": "1.7.0",
+    "zod": "3.23.8",
+    "zustand": "5.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.9.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.49",
+    "tailwindcss": "3.4.15",
+    "typescript": "5.6.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

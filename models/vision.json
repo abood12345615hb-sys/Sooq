@@ -1,0 +1,12 @@
+{
+  "name": "siglip2-b16-224-q4-v1",
+  "file": "siglip2-b16-224-q4.onnx",
+  "source": "https://huggingface.co/onnx-community/siglip2-base-patch16-224-ONNX/resolve/dedd1e35000301332db9d8d769b3c0f9d5af72ad/onnx/vision_model_q4.onnx",
+  "sha256": "03e61be280fb24114facd87a1e1e6b2b654aad49845686da2f930c72740914aa",
+  "license": "Apache-2.0 (google/siglip2-base-patch16-224)",
+  "output": "pooler_output",
+  "dim": 768,
+  "size": 224,
+  "mean": [0.5, 0.5, 0.5],
+  "std": [0.5, 0.5, 0.5]
+}

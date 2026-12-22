@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+.env*.local
+.env
+*.tsbuildinfo
+.vercel
+# نموذج البحث بالصورة يُنزَّل وقت البناء
+models/*.onnx
+models/*.tmp
