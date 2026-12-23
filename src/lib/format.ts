@@ -1,4 +1,6 @@
-const nf = new Intl.NumberFormat('ar-YE', { maximumFractionDigits: 0 });
+/** أرقام 0-9 للمبالغ: أصفار (٠) خط الموقع نقاط تختلط بفاصلة الآلاف فيصعب قراءة ١٬٠٠٦٬٠٠٠ */
+export const NUM_LOCALE = 'ar-YE-u-nu-latn';
+const nf = new Intl.NumberFormat(NUM_LOCALE, { maximumFractionDigits: 0 });
 const df = new Intl.DateTimeFormat('ar-YE', { dateStyle: 'medium', timeStyle: 'short' });
 const dShort = new Intl.DateTimeFormat('ar-YE', { day: 'numeric', month: 'short' });
 

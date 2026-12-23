@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { getSupabase } from '@/lib/supabase/client';
 import type { Currency, PublicSettings } from '@/lib/types';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, NUM_LOCALE } from '@/lib/format';
 
 const DEFAULTS: PublicSettings = {
   payment_methods: [{ key: 'cod', label: 'الدفع عند الاستلام', enabled: true }],
@@ -86,7 +86,7 @@ export function useMoney() {
   return (yer: number | string | null | undefined) => {
     if (!cur || cur.code === 'YER') return formatPrice(yer);
     const v = Number(yer || 0) / cur.rate;
-    return `${new Intl.NumberFormat('ar', { minimumFractionDigits: cur.decimals, maximumFractionDigits: cur.decimals }).format(v)} ${cur.symbol}`;
+    return `${new Intl.NumberFormat(NUM_LOCALE, { minimumFractionDigits: cur.decimals, maximumFractionDigits: cur.decimals }).format(v)} ${cur.symbol}`;
   };
 }
 
