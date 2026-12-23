@@ -6,9 +6,10 @@ export type GuestItem = { offer_id: string; qty: number; name: string; image: st
 
 type CartState = {
   count: number;              // عدد القطع (للحساب المسجل يأتي من الخادم)
+  total: number | null;       // مجموع المنتجات قبل التوصيل للحساب المسجل (null = غير معروف بعد)
   guest: GuestItem[];         // سلة الزائر محليًا حتى تسجيل الدخول
   pulse: number;              // لتحريك أيقونة السلة
-  setCount: (n: number) => void;
+  setCart: (c: { count: number; total: number | null }) => void;
   bump: () => void;
   addGuest: (item: GuestItem) => void;
   setGuestQty: (offerId: string, qty: number) => void;
@@ -18,8 +19,8 @@ type CartState = {
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
-      count: 0, guest: [], pulse: 0,
-      setCount: (n) => set({ count: n }),
+      count: 0, total: null, guest: [], pulse: 0,
+      setCart: ({ count, total }) => set({ count, total }),
       bump: () => set({ pulse: get().pulse + 1 }),
       addGuest: (item) => {
         const guest = [...get().guest];

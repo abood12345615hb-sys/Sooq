@@ -6,10 +6,19 @@ export async function fetchCart(sb: Sb, coupon?: string | null, addressId?: stri
   if (error) throw error;
   return data as CartData;
 }
-export async function setCartItem(sb: Sb, offerId: string, qty: number): Promise<number> {
-  const { data, error } = await sb.rpc('cart_set_item', { p_offer: offerId, p_qty: qty });
+export type CartBrief = { count: number; total: number };
+export const toBrief = (c: CartBrief): CartBrief => ({ count: Number(c.count), total: Number(c.total) });
+/** يضيف الكمية إلى الموجود ويعيد عدد القطع والمجموع (طلب واحد) */
+export async function addToCart(sb: Sb, offerId: string, qty: number): Promise<CartBrief> {
+  const { data, error } = await sb.rpc('cart_add', { p_offer: offerId, p_qty: qty });
   if (error) throw error;
-  return data as number;
+  return toBrief(data as CartBrief);
+}
+/** يضبط الكمية ويعيد السلة المحدّثة كاملة (طلب واحد) */
+export async function updateCartItem(sb: Sb, offerId: string, qty: number, coupon?: string | null) {
+  const { data, error } = await sb.rpc('cart_update', { p_offer: offerId, p_qty: qty, p_coupon: coupon || null });
+  if (error) throw error;
+  return data as CartData;
 }
 export async function mergeCart(sb: Sb, items: { offer_id: string; qty: number }[]) {
   const { data, error } = await sb.rpc('cart_merge', { p_items: items });

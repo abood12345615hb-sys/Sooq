@@ -13,19 +13,35 @@ const DEFAULTS: PublicSettings = {
              purchase_percent: 2, review_points: 20, referral_inviter: 200, referral_invitee: 100, signup_points: 100 },
 };
 
-// تُجلب الإعدادات العامة مرة واحدة لكل جلسة تصفح (المفاتيح public_* مقروءة للجميع بسياسة RLS)
-let cache: { settings: PublicSettings; currencies: Currency[] } | null = null;
-let inflight: Promise<{ settings: PublicSettings; currencies: Currency[] }> | null = null;
+type Firebase = { enabled: boolean; apiKey: string; authDomain: string; projectId: string; messagingSenderId: string; appId: string; vapidKey: string };
+type Loaded = { settings: PublicSettings; currencies: Currency[]; firebase: Firebase | null };
 
-async function load() {
-  if (cache) return cache;
+// تُحفظ الإعدادات العامة على الجهاز عشر دقائق (المفاتيح public_* مقروءة للجميع بسياسة RLS؛ والخادم يتحقق من كل عملية)
+const KEY = 'sawqy-public-settings-1';
+const TTL = 10 * 60_000;
+let cache: Loaded | null = null;
+let cachedAt = 0;
+let inflight: Promise<Loaded> | null = null;
+
+export function clearSettingsCache() {
+  cache = null; cachedAt = 0; inflight = null;
+  try { localStorage.removeItem(KEY); } catch { /* التخزين غير متاح */ }
+}
+
+export async function loadPublicSettings(): Promise<Loaded> {
+  if (cache && Date.now() - cachedAt < TTL) return cache;
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { t: number; v: Loaded } | null;
+    if (raw && Date.now() - raw.t < TTL && raw.t <= Date.now()) { cache = raw.v; cachedAt = raw.t; return cache; }
+  } catch { /* نسخة تالفة أو تخزين غير متاح: نجلب من الخادم */ }
   if (inflight) return inflight;
-  inflight = (async () => {
+  const mine = (async () => {
     const sb = getSupabase();
-    const [{ data: rows }, { data: cur }] = await Promise.all([
+    const [{ data: rows, error }, { data: cur, error: curError }] = await Promise.all([
       sb.from('app_settings').select('key,value').like('key', 'public_%'),
       sb.from('currencies').select('code,name_ar,symbol,rate,decimals').eq('is_active', true).order('sort'),
     ]);
+    if (error || curError) throw error ?? curError; // لا نحفظ القيم الافتراضية مكان إعدادات لم تصل
     const m = Object.fromEntries((rows ?? []).map((r: { key: string; value: unknown }) => [r.key.replace(/^public_/, ''), r.value]));
     const settings: PublicSettings = {
       ...DEFAULTS,
@@ -36,15 +52,25 @@ async function load() {
       support_phone: String(m.support_phone ?? ''), currency: String(m.currency ?? 'YER'),
       loyalty: { ...DEFAULTS.loyalty, ...((m.loyalty as object) ?? {}) },
     };
-    cache = { settings, currencies: ((cur ?? []) as Currency[]).map((c) => ({ ...c, rate: Number(c.rate) })) };
-    return cache;
-  })().finally(() => { inflight = null; });
-  return inflight;
+    const v: Loaded = {
+      settings, currencies: ((cur ?? []) as Currency[]).map((c) => ({ ...c, rate: Number(c.rate) })),
+      firebase: (m.firebase as Firebase | undefined) ?? null,
+    };
+    return v;
+  })();
+  inflight = mine;
+  mine.then((v) => {
+    if (inflight !== mine) return; // أُفرغت النسخة أثناء الجلب
+    cache = v; cachedAt = Date.now();
+    try { localStorage.setItem(KEY, JSON.stringify({ t: cachedAt, v })); } catch { /* التخزين غير متاح */ }
+  }, () => {});
+  mine.catch(() => {}).finally(() => { if (inflight === mine) inflight = null; });
+  return mine;
 }
 
 export function usePublicSettings() {
   const [state, setState] = useState(cache);
-  useEffect(() => { if (!cache) load().then(setState).catch(() => {}); }, []);
+  useEffect(() => { loadPublicSettings().then(setState).catch(() => {}); }, []);
   return { settings: state?.settings ?? DEFAULTS, currencies: state?.currencies ?? [], ready: !!state };
 }
 

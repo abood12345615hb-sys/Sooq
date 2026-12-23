@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { useState } from 'react';
 import { Heart, Plus, Check, Star } from 'lucide-react';
 import { toast } from 'sonner';
@@ -40,7 +40,7 @@ export function ProductCard({ p, priority, storeSlug }: { p: ProductCardData; pr
   return (
     <Link href={storeSlug ? `/p/${p.slug}?store=${encodeURIComponent(storeSlug)}` : `/p/${p.slug}`}
       onClick={() => { if (p.sponsored && p.campaign_id) getSupabase().rpc('ad_track', { p_campaign: p.campaign_id, p_event: 'click' }).then(() => {}); }}
-      className="group block rounded-[1.5rem] border border-line bg-white p-2 transition hover:border-brand-200 hover:shadow-soft md:p-2.5">
+      className="cv-card group block rounded-[1.5rem] border border-line bg-white p-2 transition hover:border-brand-200 hover:shadow-soft md:p-2.5">
       <div className="relative aspect-square overflow-hidden rounded-[1.1rem] bg-mist">
         <ProductImage src={p.image} alt={p.name} priority={priority} className="transition-transform duration-500 group-hover:scale-105" />
         {p.discount_percent ? (
@@ -50,7 +50,7 @@ export function ProductCard({ p, priority, storeSlug }: { p: ProductCardData; pr
         ) : null}
         {p.sponsored && <span className="absolute bottom-2.5 right-2.5 z-[5] rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-ink-soft">ممول</span>}
         {!p.in_stock && (
-          <span className="absolute inset-x-2.5 bottom-2.5 z-[5] rounded-xl bg-ink/80 py-1.5 text-center text-xs font-medium text-white backdrop-blur">غير متوفر حاليًا</span>
+          <span className="absolute inset-x-2.5 bottom-2.5 z-[5] rounded-xl bg-ink/80 py-1.5 text-center text-xs font-medium text-white">غير متوفر حاليًا</span>
         )}
         <button onClick={toggleLike} aria-label={liked ? 'إزالة من المفضلة' : 'أضف للمفضلة'}
           className="absolute left-2.5 top-2.5 z-10 grid h-9 w-9 place-items-center rounded-full bg-white text-ink-soft transition hover:text-accent-500">

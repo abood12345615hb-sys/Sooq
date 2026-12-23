@@ -3,22 +3,19 @@ import { useEffect, useState } from 'react';
 import { BellRing, BellOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { disablePush, enablePush, pushEnabledLocally, pushSupported } from '@/lib/push';
-import { usePublicSettings } from '@/hooks/use-settings';
-import { getSupabase } from '@/lib/supabase/client';
+import { loadPublicSettings } from '@/hooks/use-settings';
 import { Button } from '@/components/ui/button';
 
 /** بطاقة تفعيل إشعارات الجهاز (Firebase). تختفي إن كانت القناة غير مفعّلة من الإدارة أو المتصفح لا يدعمها. */
 export function PushToggle({ compact }: { compact?: boolean }) {
-  const { ready } = usePublicSettings();
   const [available, setAvailable] = useState(false);
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (!ready || !pushSupported()) return;
-    getSupabase().from('app_settings').select('value').eq('key', 'public_firebase').maybeSingle()
-      .then(({ data }) => setAvailable(!!(data?.value as { enabled?: boolean } | undefined)?.enabled));
+    if (!pushSupported()) return;
+    loadPublicSettings().then((s) => setAvailable(!!s.firebase?.enabled)).catch(() => {});
     setOn(pushEnabledLocally());
-  }, [ready]);
+  }, []);
   if (!available) return null;
   async function toggle() {
     setBusy(true);

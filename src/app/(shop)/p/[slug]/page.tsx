@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MessageSquare } from 'lucide-react';
 import { getPublicSupabase } from '@/lib/supabase/server';
-import { getProduct, getReviews, searchProducts } from '@/lib/api/catalog';
+import { getReviews, searchProducts } from '@/lib/api/catalog';
+import { productOnce, slugsToBuild } from '@/lib/api/catalog-server';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { ProductGallery } from '@/components/shop/product-gallery';
 import { BuyBox, BuyBoxWithStore } from '@/components/shop/buy-box';
 import { ProductGrid } from '@/components/shop/product-grid';
@@ -13,11 +14,13 @@ import { formatDate } from '@/lib/format';
 import { ProductQA } from '@/components/shop/product-qa';
 import { RecentlyViewed, TrackRecent } from '@/components/shop/recently-viewed';
 
-export const revalidate = 120;
+// تُحدَّث فور تغيّر السعر أو التوفر أو البيانات (انظر /api/revalidate)
+export const revalidate = 900;
+export const generateStaticParams = () => slugsToBuild('products', 60);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = await getProduct(getPublicSupabase(), slug);
+  const p = await productOnce(slug);
   if (!p) return { title: 'المنتج غير موجود' };
   return {
     title: p.name, description: p.description?.slice(0, 160) ?? undefined,
@@ -29,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const sb = getPublicSupabase();
-  const product = await getProduct(sb, slug);
+  const product = await productOnce(slug);
   if (!product) notFound();
   const [reviews, similar] = await Promise.all([
     getReviews(sb, product.id),

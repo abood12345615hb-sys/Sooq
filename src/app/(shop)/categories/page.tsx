@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import Link from 'next/link';
 import { getPublicSupabase } from '@/lib/supabase/server';
 import { getCategories } from '@/lib/api/catalog';
-import { CATEGORY_ART, art } from '@/lib/category-art';
+import { CATEGORY_ART } from '@/lib/category-art';
+import { Art } from '@/components/ui/art';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { DynamicIcon } from '@/components/ui/dynamic-icon';
 
-export const revalidate = 600;
+export const revalidate = 3600;
 export const metadata: Metadata = { title: 'الأقسام' };
 
 export default async function CategoriesPage() {
@@ -23,7 +23,7 @@ export default async function CategoriesPage() {
             <div key={c.id} className="tile p-4 md:p-5">
               <Link href={`/c/${c.slug}`} className="group flex items-center gap-3">
                 <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[20px]" style={{ background: a?.tint ?? `${c.color}1A` }}>
-                  {a ? <Image src={art(a.img)} alt="" width={44} height={44} className="h-11 w-11 transition-transform group-hover:scale-110" /> : <DynamicIcon name={c.icon} className="h-7 w-7" />}
+                  {a ? <Art name={a.img} size={44} className="h-11 w-11 transition-transform group-hover:scale-110" /> : <DynamicIcon name={c.icon} className="h-7 w-7" />}
                 </span>
                 <span className="text-base font-semibold group-hover:text-brand-600">{c.name_ar}</span>
               </Link>

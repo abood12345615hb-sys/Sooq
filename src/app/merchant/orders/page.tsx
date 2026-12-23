@@ -23,9 +23,10 @@ export default function MerchantOrders() {
   const [tab, setTab] = useState('new');
   const { data, loading, reload } = useQuery(async () => {
     if (!store) return [];
-    const { data } = await sb.from('sub_orders').select('id,sub_no,status,subtotal,created_at,batch_id,order_items(qty)').eq('store_id', store.id).order('created_at', { ascending: false }).limit(200);
+    const { data, error } = await sb.from('sub_orders').select('id,sub_no,status,subtotal,created_at,batch_id,order_items(qty)').eq('store_id', store.id).order('created_at', { ascending: false }).limit(200);
+    if (error) throw error;
     return data ?? [];
-  }, [store?.id]);
+  }, [store?.id], { key: store ? `store-orders:${store.id}` : null, ttl: 0 });
 
   // تحديث لحظي عند وصول طلب جديد
   useEffect(() => {

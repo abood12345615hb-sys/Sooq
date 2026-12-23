@@ -22,9 +22,10 @@ export default function Inventory() {
   const [hist, setHist] = useState<string | null>(null);
   const { data, loading, reload } = useQuery(async () => {
     if (!store) return [];
-    const { data } = await sb.from('seller_offers').select('id,status, inventory_levels(qty_on_hand,qty_reserved,qty_available,low_stock_threshold), product_variants(name,sku, products(name))').eq('store_id', store.id).neq('status', 'archived');
+    const { data, error } = await sb.from('seller_offers').select('id,status, inventory_levels(qty_on_hand,qty_reserved,qty_available,low_stock_threshold), product_variants(name,sku, products(name))').eq('store_id', store.id).neq('status', 'archived');
+    if (error) throw error;
     return ((data ?? []) as unknown as Row[]).sort((a, b) => (a.inventory_levels?.qty_available ?? 0) - (b.inventory_levels?.qty_available ?? 0));
-  }, [store?.id]);
+  }, [store?.id], { key: store ? `store-stock:${store.id}` : null, ttl: 0 });
   const movements = useQuery(async () => {
     if (!hist) return [];
     const { data } = await sb.from('inventory_movements').select('id,delta_on_hand,reason,note,created_at').eq('offer_id', hist).order('created_at', { ascending: false }).limit(50);

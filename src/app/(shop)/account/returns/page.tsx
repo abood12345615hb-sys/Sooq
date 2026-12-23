@@ -9,9 +9,10 @@ import { EmptyState, Skeleton } from '@/components/ui/misc';
 
 export default function ReturnsPage() {
   const { data, loading } = useQuery(async () => {
-    const { data } = await getSupabase().from('returns').select('id,qty,reason,status,decision_note,created_at, order_items(product_name)').order('created_at', { ascending: false });
+    const { data, error } = await getSupabase().from('returns').select('id,qty,reason,status,decision_note,created_at, order_items(product_name)').order('created_at', { ascending: false });
+    if (error) throw error;
     return (data ?? []) as unknown as { id: string; qty: number; reason: string; status: string; decision_note: string | null; created_at: string; order_items: { product_name: string } | null }[];
-  });
+  }, [], { key: 'returns', ttl: 0 });
   if (loading) return <Skeleton className="h-40" />;
   if (!data?.length) return <div className="card"><EmptyState icon={<RotateCcw />} title="لا توجد مرتجعات" text="يمكنك طلب الإرجاع من صفحة الطلب بعد الاستلام خلال 7 أيام." /></div>;
   return (

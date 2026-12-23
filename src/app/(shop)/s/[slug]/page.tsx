@@ -1,39 +1,40 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { cache } from 'react';
 import { BadgeCheck, Clock, MapPin, Star } from 'lucide-react';
 import { getPublicSupabase } from '@/lib/supabase/server';
 import { searchProducts } from '@/lib/api/catalog';
+import { slugsToBuild } from '@/lib/api/catalog-server';
 import { CatalogResults } from '@/components/shop/catalog-results';
 import { SearchBar } from '@/components/shop/search-bar';
-import { readParams, PER_PAGE, type RawParams } from '@/lib/search-params';
+import { PER_PAGE } from '@/lib/search-params';
 
-export const revalidate = 300;
+export const revalidate = 900;
+export const generateStaticParams = () => slugsToBuild('stores', 30);
 
-async function getStore(slug: string) {
+const getStore = cache(async (slug: string) => {
   const { data } = await getPublicSupabase().from('stores')
     .select('id,name,slug,description,logo_url,cover_url,rating_avg,rating_count,prep_time_hours,cities(name_ar)')
     .eq('slug', slug).eq('status', 'active').maybeSingle();
   return data as null | { id: string; name: string; slug: string; description: string | null; rating_avg: number; rating_count: number; prep_time_hours: number; cities: { name_ar: string } | null };
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const s = await getStore((await params).slug);
   return s ? { title: s.name, description: s.description ?? undefined, alternates: { canonical: `/s/${s.slug}` } } : {};
 }
 
-export default async function StorePage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<RawParams> }) {
+export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const store = await getStore(slug);
   if (!store) notFound();
-  const p = readParams(await searchParams);
-  const result = await searchProducts(getPublicSupabase(), { ...p, store: slug, limit: PER_PAGE, offset: (p.page - 1) * PER_PAGE });
+  const result = await searchProducts(getPublicSupabase(), { store: slug, limit: PER_PAGE });
 
   return (
     <div>
       <div className="relative h-44 overflow-hidden bg-gradient-to-l from-brand-700 via-brand-500 to-brand-400 md:h-56">
         <div className="grid-pattern absolute inset-0 opacity-30" />
-        <div className="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-accent-400/40 blur-3xl" />
+        <div className="absolute -bottom-32 -left-20 h-96 w-96 bg-[radial-gradient(closest-side,rgba(255,154,77,.45),transparent)]" />
       </div>
       <div className="container">
         <div className="card relative -mt-16 flex flex-col gap-4 p-5 md:flex-row md:items-center">
@@ -47,10 +48,10 @@ export default async function StorePage({ params, searchParams }: { params: Prom
               {store.cities && <span className="flex items-center gap-1"><MapPin className="h-4 w-4 text-brand-500" /> {store.cities.name_ar}</span>}
             </div>
           </div>
-          <Suspense><SearchBar store={store.slug} className="md:w-80" /></Suspense>
+          <SearchBar store={store.slug} className="md:w-80" />
         </div>
         <div className="py-8">
-          <CatalogResults result={result} page={p.page} perPage={PER_PAGE} base={`/s/${slug}`} params={p.raw} storeSlug={slug} />
+          <CatalogResults initial={result} storeSlug={slug} />
         </div>
       </div>
     </div>

@@ -44,5 +44,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|icon.png|\\.well-known/|manifest.webmanifest|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|svg|webp|avif)$).*)'],
+  // المسارات المحمية فقط: صفحات المتجر العامة تُخدَم من أقرب خادم للمستخدم دون تشغيل أي كود
+  matcher: ['/account/:path*', '/checkout/:path*', '/merchant/:path*', '/admin/:path*', '/sell/:path*', '/courier/:path*', '/hub/:path*'],
 };

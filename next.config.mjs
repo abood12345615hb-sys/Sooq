@@ -41,7 +41,15 @@ const nextConfig = {
     './node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**',
     './node_modules/onnxruntime-web/dist/*.{jsep,jspi,asyncify}.*',
   ]])),
+  experimental: {
+    // الصفحات لا تحمل بيانات خاصة بالمستخدم، فالعودة لصفحة زارها قبل دقائق تكون فورية وبلا طلب جديد
+    staleTimes: { dynamic: 120, static: 600 },
+    optimizePackageImports: ['lucide-react'],
+  },
   images: {
+    // مقاسات أقل = نسخ أقل من كل صورة في الذاكرة المؤقتة. أسماء ملفات الصور لا تتكرر فيصح حفظها طويلًا
+    deviceSizes: [384, 640, 828, 1200], imageSizes: [96, 192, 256],
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       { protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/**' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
@@ -52,7 +60,10 @@ const nextConfig = {
     return { beforeFiles: [{ source: '/.well-known/assetlinks.json', destination: '/api/assetlinks' }] };
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/3d/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }] },
+    ];
   },
 };
 

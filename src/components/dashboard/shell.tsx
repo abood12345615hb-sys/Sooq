@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
@@ -42,8 +42,8 @@ export function DashboardShell({ title, nav, children, header, accent = 'from-br
       <aside className="fixed inset-y-0 right-0 z-30 hidden w-64 lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 right-0 w-72 animate-pop-in">{sidebar}</div>
+          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setOpen(false)} />
+          <div className="absolute inset-y-0 right-0 w-72 animate-fade-in">{sidebar}</div>
         </div>
       )}
       <div className="lg:mr-64">

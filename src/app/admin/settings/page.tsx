@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
+import { clearSettingsCache } from '@/hooks/use-settings';
 import { errorMessage } from '@/lib/utils';
 import { PageHeader } from '@/components/dashboard/shell';
 import { Table, Td } from '@/components/dashboard/widgets';
@@ -33,6 +34,7 @@ export default function AdminSettings() {
     if (!Number.isFinite(v) || v < 0) return toast.error('رقم غير صالح');
     const { error } = await sb.from('app_settings').update({ value: v, updated_at: new Date().toISOString() }).eq('key', key);
     if (error) return toast.error(errorMessage(error));
+    clearSettingsCache();
     toast.success('تم'); settings.reload();
   }
   return (

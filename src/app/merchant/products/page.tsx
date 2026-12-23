@@ -26,11 +26,12 @@ export default function MerchantProducts() {
   const [editing, setEditing] = useState<{ id: string; price: string } | null>(null);
   const { data, loading, reload } = useQuery(async () => {
     if (!store) return [];
-    const { data } = await sb.from('seller_offers')
+    const { data, error } = await sb.from('seller_offers')
       .select('id,price,compare_at_price,status, inventory_levels(qty_available), product_variants(name,sku, products(id,name,slug,status,rejection_reason, product_images(url,sort)))')
       .eq('store_id', store.id).neq('status', 'archived').order('created_at', { ascending: false });
+    if (error) throw error;
     return (data ?? []) as unknown as Row[];
-  }, [store?.id]);
+  }, [store?.id], { key: store ? `store-products:${store.id}` : null, ttl: 0 });
 
   async function update(offer: string, patch: { p_price?: number; p_status?: string }) {
     const { error } = await sb.rpc('merchant_update_offer', { p_offer: offer, p_price: patch.p_price ?? null, p_compare: null, p_status: patch.p_status ?? null });

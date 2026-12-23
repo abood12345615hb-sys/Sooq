@@ -26,4 +26,5 @@ export const CATEGORY_ART: Record<string, { img: string; tint: string }> = {
   accessories: { img: 'watch', tint: '#EAF0FB' },
 };
 
-export const art = (name: string) => `/3d/${name}.png`;
+/** small: نسخة 112px للأيقونات، وإلا 256px */
+export const art = (name: string, small = false) => `/3d/${small ? 's/' : ''}${name}.webp`;

@@ -1,14 +1,15 @@
 'use client';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ImageSearchButton } from './image-search-button';
 
 export function SearchBar({ className, store }: { className?: string; store?: string }) {
   const router = useRouter();
-  const params = useSearchParams();
-  const [q, setQ] = useState(params.get('q') ?? '');
+  const [q, setQ] = useState('');
+  // تُقرأ كلمة البحث من الرابط بعد التحميل حتى يظهر الشريط مع الصفحة مباشرة
+  useEffect(() => { const v = new URLSearchParams(window.location.search).get('q'); if (v) setQ(v.slice(0, 120)); }, []);
   return (
     <form
       role="search"
@@ -16,7 +17,10 @@ export function SearchBar({ className, store }: { className?: string; store?: st
       onSubmit={(e) => {
         e.preventDefault();
         const term = q.trim().slice(0, 120);
-        router.push(store ? `/s/${store}?q=${encodeURIComponent(term)}` : `/search?q=${encodeURIComponent(term)}`);
+        const path = store ? `/s/${store}` : '/search';
+        const url = term ? `${path}?q=${encodeURIComponent(term)}` : path;
+        // داخل الصفحة نفسها تتغير النتائج مباشرة دون فتح صفحة جديدة
+        if (window.location.pathname === path) window.history.pushState(null, '', url); else router.push(url);
       }}
     >
       <input

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ProductCardData } from '@/lib/types';
 import { getSupabase } from '@/lib/supabase/client';
 import { searchProducts } from '@/lib/api/catalog';
+import { cached } from '@/lib/client-cache';
 import { ProductCard, ProductCardSkeleton } from './product-card';
 
 const PAGE = 20;
@@ -21,11 +22,17 @@ export function ProductFeed({ initial, total, children }: { initial: ProductCard
   const done = items.length >= count || failed;
   const [sponsored, setSponsored] = useState<ProductCardData[]>([]);
   useEffect(() => {
-    getSupabase().rpc('get_sponsored', { p_placement: 'feed', p_limit: 4 }).then(({ data }) => {
+    let alive = true;
+    const sb = getSupabase();
+    // الخادم يحتسب مشاهدة واحدة في الساعة لكل زائر، فلا داعي لإرسالها مع كل عودة للرئيسية
+    cached<ProductCardData[]>('sponsored', 5 * 60_000, async () => {
+      const { data, error } = await sb.rpc('get_sponsored', { p_placement: 'feed', p_limit: 4 });
+      if (error) throw error;
       const list = (data ?? []) as ProductCardData[];
-      setSponsored(list);
-      list.forEach((x) => x.campaign_id && getSupabase().rpc('ad_track', { p_campaign: x.campaign_id, p_event: 'view' }).then(() => {}));
-    });
+      list.forEach((x) => x.campaign_id && sb.rpc('ad_track', { p_campaign: x.campaign_id, p_event: 'view' }).then(() => {}));
+      return list;
+    }).then((list) => { if (alive) setSponsored(list); }).catch(() => {});
+    return () => { alive = false; };
   }, []);
   // يُدرج منتج ممول بعد كل 8 منتجات (مع وسم «ممول» واضح)
   const merged: ProductCardData[] = [];

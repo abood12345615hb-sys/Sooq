@@ -1,7 +1,6 @@
 'use client';
-import Link from 'next/link';
-import { Suspense, useEffect, useState } from 'react';
-import { motion, useAnimationControls } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { Bell, Boxes, Gift, Heart, LayoutDashboard, LogOut, Package, ShieldCheck, ShoppingCart, Store, Truck, User } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Logo } from './logo';
@@ -19,11 +18,11 @@ const SEARCH_ON = [/^\/$/, /^\/categories(\/|$)/, /^\/c\//];
 export function Header() {
   const path = usePathname();
   const showSearch = SEARCH_ON.some((r) => r.test(path));
-  const { count, pulse } = useCartStore();
+  const count = useCartStore((s) => s.count);
+  const pulse = useCartStore((s) => s.pulse);
   const { user, ctx, isAdmin, isStaff, isMerchant, isCourier, isHub } = useSession();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
-  const controls = useAnimationControls();
   const router = useRouter();
 
   useEffect(() => {
@@ -32,7 +31,6 @@ export function Header() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  useEffect(() => { if (pulse) controls.start({ scale: [1, 1.25, 0.92, 1], rotate: [0, -10, 6, 0], transition: { duration: 0.45 } }); }, [pulse, controls]);
 
   async function signOut() {
     // إلغاء ربط هذا الجهاز بالحساب قبل الخروج حتى لا تصله إشعارات صاحبه السابق
@@ -48,13 +46,13 @@ export function Header() {
   const initial = /^[اأإآ]/.test(name) ? name.slice(0, 2) : name.slice(0, 1);
 
   return (
-    <header className={cn('sticky top-0 z-40 border-b bg-white/95 backdrop-blur transition-[border-color,box-shadow]', scrolled ? 'border-line shadow-[0_6px_20px_-14px_rgba(13,43,44,.35)]' : 'border-transparent')}>
+    <header className={cn('sticky top-0 z-40 border-b bg-white transition-[border-color,box-shadow]', scrolled ? 'border-line shadow-[0_6px_20px_-14px_rgba(13,43,44,.35)]' : 'border-transparent')}>
       <div className="container flex h-16 items-center gap-3 md:h-[84px] md:gap-5">
         <Logo height={40} className="md:hidden" />
         <Logo height={48} className="hidden md:flex" />
         <LocationPill className="hidden lg:flex" />
         <div className="hidden flex-1 md:block">
-          {showSearch && <Suspense><SearchBar /></Suspense>}
+          {showSearch && <SearchBar />}
         </div>
 
         <nav className="mr-auto flex items-center gap-2 md:mr-0">
@@ -68,7 +66,7 @@ export function Header() {
             <Heart className="h-5 w-5" />
           </Link>
           <Link href="/cart" className="relative hidden h-12 w-12 place-items-center rounded-2xl bg-brand-500 text-white shadow-glow transition hover:bg-brand-600 md:grid" aria-label="السلة">
-            <motion.span animate={controls} className="block"><ShoppingCart className="h-5 w-5" /></motion.span>
+            <span key={pulse} className={cn('block', pulse > 0 && 'animate-bump')}><ShoppingCart className="h-5 w-5" /></span>
             {count > 0 && (
               <span key={count} className="absolute -left-1.5 -top-1.5 grid h-6 min-w-6 animate-pop-in place-items-center rounded-full bg-accent-500 px-1 text-[11px] font-bold text-white ring-2 ring-white">
                 {count > 99 ? '99+' : count}
@@ -84,7 +82,7 @@ export function Header() {
               {menu && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} />
-                  <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="absolute left-0 z-20 mt-2 w-64 rounded-3xl border border-line bg-white p-2 shadow-lift">
+                  <div className="animate-fade-in absolute left-0 z-20 mt-2 w-64 rounded-3xl border border-line bg-white p-2 shadow-lift">
                     <div className="border-b border-line px-3 pb-2.5 pt-1.5">
                       <p className="truncate text-sm font-semibold">{ctx?.profile?.full_name}</p>
                       <p className="truncate text-xs text-ink-muted" dir="ltr">{user.email}</p>
@@ -100,7 +98,7 @@ export function Header() {
                     <button onClick={signOut} className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm text-red-600 hover:bg-red-50">
                       <LogOut className="h-4 w-4" /> تسجيل الخروج
                     </button>
-                  </motion.div>
+                  </div>
                 </>
               )}
             </div>
@@ -113,7 +111,7 @@ export function Header() {
       </div>
       {showSearch && (
         <div className="container space-y-2 pb-3 md:hidden">
-          <Suspense><SearchBar /></Suspense>
+          <SearchBar />
         </div>
       )}
     </header>

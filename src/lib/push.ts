@@ -1,15 +1,14 @@
 'use client';
 import { getSupabase } from '@/lib/supabase/client';
+import { loadPublicSettings } from '@/hooks/use-settings';
 
-export type FirebasePublic = { enabled: boolean; apiKey: string; authDomain: string; projectId: string; messagingSenderId: string; appId: string; vapidKey: string };
 
 export function pushSupported() {
   return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
 
-async function loadConfig(): Promise<FirebasePublic | null> {
-  const { data } = await getSupabase().from('app_settings').select('value').eq('key', 'public_firebase').maybeSingle();
-  const c = data?.value as FirebasePublic | undefined;
+async function loadConfig(): Promise<NonNullable<Awaited<ReturnType<typeof loadPublicSettings>>['firebase']> | null> {
+  const c = (await loadPublicSettings()).firebase;
   return c?.enabled && c.apiKey && c.projectId && c.messagingSenderId && c.appId && c.vapidKey ? c : null;
 }
 

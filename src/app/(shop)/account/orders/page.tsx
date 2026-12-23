@@ -11,11 +11,12 @@ import { Button } from '@/components/ui/button';
 
 export default function OrdersPage() {
   const { data, loading } = useQuery(async () => {
-    const { data } = await getSupabase().from('orders')
+    const { data, error } = await getSupabase().from('orders')
       .select('id,order_no,status,grand_total,created_at,order_items(image_url)')
       .order('created_at', { ascending: false }).limit(50);
+    if (error) throw error;
     return data ?? [];
-  });
+  }, [], { key: 'orders', ttl: 0 });
   if (loading) return <div className="space-y-3">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-28" />)}</div>;
   if (!data?.length) return <div className="card"><EmptyState icon={<Package />} title="لا توجد طلبات بعد" action={<Link href="/search"><Button>ابدأ التسوق</Button></Link>} /></div>;
   return (

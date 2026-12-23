@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { usePathname } from 'next/navigation';
 import { Bell, Gift, Heart, LifeBuoy, MapPin, Package, RotateCcw, Shield, User } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';

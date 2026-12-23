@@ -41,7 +41,7 @@ export default function MerchantHome() {
     const { data, error } = await getSupabase().rpc('merchant_overview', { p_store: store.id, p_days: days });
     if (error) throw error;
     return data as O;
-  }, [store?.id, days]);
+  }, [store?.id, days], { key: store ? `store-overview:${store.id}:${days}` : null, ttl: 30_000 });
 
   if (error) return <p className="card p-6 text-red-600">{error}</p>;
   if (loading && !d) return <div className="grid gap-4 md:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-32" />)}</div>;

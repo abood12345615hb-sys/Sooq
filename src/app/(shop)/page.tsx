@@ -1,16 +1,15 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import { ChevronLeft, Star } from 'lucide-react';
 import { getPublicSupabase } from '@/lib/supabase/server';
 import { getCategories, getStores, searchProducts } from '@/lib/api/catalog';
-import { art } from '@/lib/category-art';
+import { Art } from '@/components/ui/art';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { storeTone } from '@/lib/stories';
 import { CategoryChips } from '@/components/shop/category-chips';
 import { PromoCarousel } from '@/components/shop/promo-carousel';
 import { ProductFeed } from '@/components/shop/product-feed';
 import { StoryBar } from '@/components/stories/story-bar';
 
-export const revalidate = 300; // ISR: 5 دقائق (الحالات تُجلب في المتصفح فتبقى محدّثة)
+export const revalidate = 900; // وتُحدَّث فور تغيّر المنتجات أو المحتوى (الحالات تُجلب في المتصفح)
 
 type Block = { id: string; kind: string; title: string; subtitle: string | null; link: string | null; theme: string; ends_at: string | null };
 type StoreRow = { id: string; name: string; slug: string; description: string | null; logo_url: string | null; rating_avg: number; rating_count: number; cities: { name_ar: string } | null };
@@ -47,7 +46,7 @@ export default async function HomePage() {
             {SERVICES.map((s) => (
               <Link key={s.href} href={s.href} className="group flex flex-col items-center gap-1.5 text-center lg:flex-row lg:gap-3 lg:rounded-[22px] lg:border lg:border-line lg:bg-white lg:p-3 lg:text-right lg:transition lg:hover:border-brand-200">
                 <span className="grid aspect-square w-full max-w-[76px] place-items-center rounded-[20px] lg:h-14 lg:w-14 lg:rounded-2xl" style={{ background: s.tint }}>
-                  <Image src={art(s.img)} alt="" width={48} height={48} className="h-[60%] w-[60%] transition-transform group-hover:scale-110" />
+                  <Art name={s.img} size={48} className="h-[60%] w-[60%] transition-transform group-hover:scale-110" />
                 </span>
                 <span className="text-xs font-medium lg:text-sm">{s.label}<span className="hidden text-[11px] font-normal text-ink-muted lg:block">{s.hint}</span></span>
               </Link>
@@ -64,7 +63,7 @@ export default async function HomePage() {
       <ProductFeed initial={first.items} total={first.total}>
         {promo && (
           <Link href={promo.link || '/search'} className="flex items-center gap-4 overflow-hidden rounded-[26px] bg-brand-900 p-5 text-white md:p-8">
-            <Image src={art('delivery-truck')} alt="" width={120} height={120} className="h-16 w-16 shrink-0 md:h-24 md:w-24" />
+            <Art name="delivery-truck" size={120} className="h-16 w-16 shrink-0 md:h-24 md:w-24" />
             <span className="min-w-0 flex-1">
               <span className="block text-lg font-semibold md:text-2xl">{promo.title}</span>
               {promo.subtitle && <span className="mt-1 block text-sm text-white/70">{promo.subtitle}</span>}

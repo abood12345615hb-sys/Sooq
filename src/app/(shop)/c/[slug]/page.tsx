@@ -1,31 +1,32 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPublicSupabase } from '@/lib/supabase/server';
-import { getCategories, searchProducts } from '@/lib/api/catalog';
+import { searchProducts } from '@/lib/api/catalog';
+import { categoriesOnce, slugsToBuild } from '@/lib/api/catalog-server';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { CatalogResults } from '@/components/shop/catalog-results';
 import { DynamicIcon } from '@/components/ui/dynamic-icon';
 import { IconTile } from '@/components/ui/misc';
-import { readParams, PER_PAGE, type RawParams } from '@/lib/search-params';
+import { PER_PAGE } from '@/lib/search-params';
 
-export const revalidate = 300;
+// صفحة ثابتة تُبنى عند أول زيارة، وتُحدَّث فور تغيّر منتجات القسم (انظر /api/revalidate)
+export const revalidate = 900;
+export const generateStaticParams = () => slugsToBuild('categories', 60);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const cat = (await getCategories(getPublicSupabase())).find((c) => c.slug === slug);
+  const cat = (await categoriesOnce()).find((c) => c.slug === slug);
   return cat ? { title: cat.name_ar, description: `تسوق ${cat.name_ar} من أفضل المتاجر على سوقي`, alternates: { canonical: `/c/${slug}` } } : {};
 }
 
-export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<RawParams> }) {
+export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = readParams(await searchParams);
-  const sb = getPublicSupabase();
-  const cats = await getCategories(sb);
+  const cats = await categoriesOnce();
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) notFound();
   const children = cats.filter((c) => c.parent_id === cat.id);
   const parent = cats.find((c) => c.id === cat.parent_id);
-  const result = await searchProducts(sb, { ...p, category: slug, limit: PER_PAGE, offset: (p.page - 1) * PER_PAGE });
+  const result = await searchProducts(getPublicSupabase(), { category: slug, limit: PER_PAGE });
 
   return (
     <div className="container py-8">
@@ -43,7 +44,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           ))}
         </div>
       )}
-      <CatalogResults result={result} page={p.page} perPage={PER_PAGE} base={`/c/${slug}`} params={p.raw} />
+      <CatalogResults initial={result} category={slug} />
     </div>
   );
 }

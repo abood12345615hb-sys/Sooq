@@ -16,16 +16,26 @@ async function cacheAssetsOf(html) {
   const urls = new Set(html.match(/\/_next\/static\/[^"'\s\\)]+/g) || []);
   const c = await caches.open(ASSETS);
   await Promise.all([...urls].map(async (u) => { if (!(await c.match(u))) { try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch (_) {} } }));
+  return [...urls].map((u) => u.split('?')[0]);
 }
 
 async function precache() {
   const c = await caches.open(SHELL);
+  const used = new Set(); let complete = true;
   for (const p of PAGES) {
     try {
       const r = await fetch(p, { credentials: 'same-origin', headers: { 'x-erp-precache': '1' } });
       // لا نخزّن إعادة توجيه لصفحة الدخول
-      if (r.ok && !r.redirected) { const copy = r.clone(); await c.put(p, copy); await cacheAssetsOf(await r.text()); }
-    } catch (_) { /* غير متصل: نكتفي بما هو مخزّن */ }
+      if (r.ok && !r.redirected) { const copy = r.clone(); await c.put(p, copy); (await cacheAssetsOf(await r.text())).forEach((u) => used.add(u)); }
+      else complete = false;
+    } catch (_) { complete = false; /* غير متصل: نكتفي بما هو مخزّن */ }
+  }
+  // بعد حفظ كل الصفحات بنجاح: حذف ملفات الإصدارات القديمة حتى لا تمتلئ ذاكرة الجهاز (الخطوط والصور تبقى)
+  if (!complete || !used.size) return;
+  const a = await caches.open(ASSETS);
+  for (const req of await a.keys()) {
+    const path = new URL(req.url).pathname;
+    if (!path.startsWith('/_next/static/media/') && !used.has(path)) await a.delete(req);
   }
 }
 

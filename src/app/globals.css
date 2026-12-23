@@ -9,7 +9,7 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-tap-highlight-color: transparent; }
   /* منع أي تمدد أفقي للصفحة على الجوال (clip لا يعطّل position: sticky) */
   html, body { max-width: 100%; overflow-x: clip; }
   body { @apply bg-surface text-ink antialiased; font-feature-settings: "ss01"; }
@@ -31,7 +31,7 @@
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
   .cart-float { bottom: calc(98px + env(safe-area-inset-bottom)); }
   @media (min-width: 768px) { .cart-float { bottom: 24px; } }
-  .glass { @apply bg-white/70 backdrop-blur-xl ring-1 ring-white/60; }
+  .glass { @apply border-b border-line bg-white; }
   .input {
     @apply w-full rounded-2xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted
            transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:bg-slate-50;
@@ -54,5 +54,10 @@
   .scrollbar-none::-webkit-scrollbar { display: none; }
   .tilt { transform-style: preserve-3d; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; will-change: transform; }
   .skeleton { @apply relative overflow-hidden rounded-xl bg-slate-200/70; }
+  /* بطاقات خارج الشاشة لا تُرسم حتى تقترب */
+  .cv-card { content-visibility: auto; contain-intrinsic-size: auto 280px; }
+  /* شريط الانتقال بين الصفحات */
+  .route-bar { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 70; background: linear-gradient(to left, var(--brand-teal), var(--brand-orange)); transform-origin: right; animation: route-bar 8s cubic-bezier(.05,.75,.2,1) forwards; }
+  @keyframes route-bar { from { transform: scaleX(.08); } to { transform: scaleX(.96); } }
   .skeleton::after { content: ''; @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-l from-transparent via-white/60 to-transparent; }
 }

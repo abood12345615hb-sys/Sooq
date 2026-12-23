@@ -19,7 +19,7 @@ export function BottomNav() {
   const count = useCartStore((s) => s.count);
   const cartActive = path.startsWith('/cart');
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 safe-bottom backdrop-blur md:hidden" aria-label="التنقل السفلي">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white safe-bottom md:hidden" aria-label="التنقل السفلي">
       <ul className="grid h-[68px] grid-cols-5 items-start pt-2">
         {side.map((it) => {
           if (!it) {

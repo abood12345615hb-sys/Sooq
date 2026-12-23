@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, ArrowLeft, Package, ShoppingBag, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSession } from '@/hooks/use-session';
 import { useQuery } from '@/hooks/use-query';
 import { useCartStore } from '@/stores/cart-store';
 import { getSupabase } from '@/lib/supabase/client';
-import { fetchCart, setCartItem } from '@/lib/api/cart';
+import { fetchCart, updateCartItem } from '@/lib/api/cart';
 import { formatPrice } from '@/lib/format';
 import { errorMessage } from '@/lib/utils';
 import { ProductImage } from '@/components/shop/product-image';
@@ -56,12 +56,15 @@ function ServerCart() {
   const sb = getSupabase();
   const [coupon, setCoupon] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const setCount = useCartStore((s) => s.setCount);
+  const setCart = useCartStore((s) => s.setCart);
   const { data: cart, loading, reload, setData } = useQuery(() => fetchCart(sb, coupon), [coupon]);
+
+  // العدد والمجموع في الشريط العائم يتبعان ما تعرضه هذه الصفحة
+  useEffect(() => { if (cart) setCart({ count: cart.count, total: Number(cart.totals.subtotal) }); }, [cart, setCart]);
 
   async function changeQty(offerId: string, q: number) {
     setBusy(offerId);
-    try { setCount(await setCartItem(sb, offerId, q)); setData(await fetchCart(sb, coupon)); }
+    try { setData(await updateCartItem(sb, offerId, q, coupon)); }
     catch (e) { toast.error(errorMessage(e)); reload(); }
     finally { setBusy(null); }
   }

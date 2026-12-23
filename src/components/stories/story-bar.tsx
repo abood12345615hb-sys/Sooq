@@ -6,6 +6,7 @@ import type { StoryGroup } from '@/lib/types';
 import { getSupabase } from '@/lib/supabase/client';
 import { useSession } from '@/hooks/use-session';
 import { markSeenLocal, readSeen } from '@/lib/stories';
+import { cached, put } from '@/lib/client-cache';
 import { StoryAvatar } from './story-avatar';
 
 // العارض يُحمَّل عند أول فتح فقط لتخفيف الصفحة الرئيسية
@@ -22,10 +23,14 @@ export function StoryBar() {
   useEffect(() => {
     if (sessionLoading) return;
     let alive = true;
-    getSupabase().rpc('get_story_feed').then(({ data, error }) => {
+    // تبقى صالحة 3 دقائق أثناء التنقل بين الصفحات
+    cached<StoryGroup[]>('stories', 3 * 60_000, async () => {
+      const { data, error } = await getSupabase().rpc('get_story_feed');
+      if (error) throw error;
+      return (data as StoryGroup[]) ?? [];
+    }).then((feed) => {
       if (!alive) return;
-      if (error) { setGroups([]); return; }
-      let list = (data as StoryGroup[]) ?? [];
+      let list = feed;
       if (!user) {
         // للزائر: حالة المشاهدة من الجهاز
         const seen = readSeen();
@@ -36,7 +41,7 @@ export function StoryBar() {
         list.sort((a, b) => Number(a.all_seen) - Number(b.all_seen));
       }
       setGroups(list);
-    });
+    }).catch(() => { if (alive) setGroups([]); });
     return () => { alive = false; };
   }, [user, sessionLoading]);
 
@@ -53,6 +58,9 @@ export function StoryBar() {
       return { ...g, stories, all_seen: stories.every((s) => s.seen) };
     }) ?? gs);
   }, [user]);
+
+  // تُحفظ حالة المشاهدة مع النسخة المؤقتة
+  useEffect(() => { if (groups?.length) put('stories', groups, true); }, [groups]);
 
   const onClose = useCallback(() => setOpen(null), []);
 

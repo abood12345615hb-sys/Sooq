@@ -25,8 +25,10 @@ export default function AdminOrders() {
     let query = sb.from('sub_orders').select('id,sub_no,status,total,created_at, stores(name), orders(order_no, address_snapshot, fulfillment)');
     if (G[tab]) query = query.in('status', G[tab]!);
     if (q.trim()) query = query.ilike('sub_no', `%${q.trim().replace(/[%_,()]/g, '')}%`);
-    return ((await query.order('created_at', { ascending: false }).limit(200)).data ?? []) as unknown as { id: string; sub_no: string; status: string; total: number; created_at: string; stores: { name: string }; orders: { order_no: string; address_snapshot: Record<string, string>; fulfillment: string } }[];
-  }, [tab, q]);
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(200);
+    if (error) throw error;
+    return (data ?? []) as unknown as { id: string; sub_no: string; status: string; total: number; created_at: string; stores: { name: string }; orders: { order_no: string; address_snapshot: Record<string, string>; fulfillment: string } }[];
+  }, [tab, q], { key: q.trim() ? null : `admin-orders:${tab}`, ttl: 0 });
 
   return (
     <div>

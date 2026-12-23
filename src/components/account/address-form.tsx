@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
+import { cached } from '@/lib/client-cache';
 import { addressSchema, firstError } from '@/lib/validation';
 import { errorMessage } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -18,8 +19,11 @@ export function AddressForm({ onSaved }: { onSaved: (id: string) => void }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    getSupabase().from('governorates').select('id,name_ar,cities(id,name_ar)').eq('is_active', true).order('sort')
-      .then(({ data }) => setGovs((data as Gov[]) ?? []));
+    cached<Gov[]>('governorates', 30 * 60_000, async () => {
+      const { data, error } = await getSupabase().from('governorates').select('id,name_ar,cities(id,name_ar)').eq('is_active', true).order('sort');
+      if (error) throw error;
+      return (data as Gov[]) ?? [];
+    }).then(setGovs).catch(() => {});
   }, []);
 
   async function save() {

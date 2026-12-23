@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { MapPin, Star } from 'lucide-react';
 import { getPublicSupabase } from '@/lib/supabase/server';
 import { getStores } from '@/lib/api/catalog';
 import { storeTone } from '@/lib/stories';
 import { StoryBar } from '@/components/stories/story-bar';
 
-export const revalidate = 300;
+export const revalidate = 1800;
 export const metadata: Metadata = { title: 'المتاجر' };
 
 type StoreRow = { id: string; name: string; slug: string; description: string | null; logo_url: string | null; rating_avg: number; rating_count: number; cities: { name_ar: string } | null };

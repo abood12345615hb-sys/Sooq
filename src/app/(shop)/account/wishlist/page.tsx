@@ -12,9 +12,10 @@ export default function WishlistPage() {
   const { user } = useSession();
   const { data, loading, reload } = useQuery(async () => {
     if (!user) return [];
-    const { data } = await getSupabase().from('wishlists').select('product_id, products(name,slug,status,product_images(url,sort))').order('created_at', { ascending: false });
+    const { data, error } = await getSupabase().from('wishlists').select('product_id, products(name,slug,status,product_images(url,sort))').order('created_at', { ascending: false });
+    if (error) throw error;
     return (data ?? []) as unknown as { product_id: string; products: { name: string; slug: string; status: string; product_images: { url: string }[] } | null }[];
-  }, [user?.id]);
+  }, [user?.id], { key: user ? 'wishlist' : null, ttl: 0 });
   if (!user) return <div className="card"><EmptyState icon={<Heart />} title="سجّل الدخول لعرض المفضلة" action={<Link href="/auth/login?next=/account/wishlist"><Button>دخول</Button></Link>} /></div>;
   if (loading) return <Skeleton className="h-64" />;
   if (!data?.length) return <div className="card"><EmptyState icon={<Heart />} title="قائمة المفضلة فارغة" text="اضغط على القلب في أي منتج لحفظه هنا." /></div>;

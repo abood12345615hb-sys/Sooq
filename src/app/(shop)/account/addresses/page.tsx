@@ -13,9 +13,10 @@ export default function AddressesPage() {
   const sb = getSupabase();
   const [open, setOpen] = useState(false);
   const { data, loading, reload } = useQuery(async () => {
-    const { data } = await sb.from('addresses').select('*, cities(name_ar, governorates(name_ar))').is('archived_at', null).order('created_at', { ascending: false });
+    const { data, error } = await sb.from('addresses').select('*, cities(name_ar, governorates(name_ar))').is('archived_at', null).order('created_at', { ascending: false });
+    if (error) throw error;
     return (data as Address[]) ?? [];
-  });
+  }, [], { key: 'addresses', ttl: 0 });
   // الحذف أرشفة (لا حذف فعلي للسجلات)
   async function archive(id: string) {
     const { error } = await sb.from('addresses').update({ archived_at: new Date().toISOString() }).eq('id', id);

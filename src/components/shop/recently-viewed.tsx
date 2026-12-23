@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import { FastLink as Link } from '@/components/ui/fast-link';
 import { useEffect, useState } from 'react';
 import { History } from 'lucide-react';
 import { ProductImage } from './product-image';

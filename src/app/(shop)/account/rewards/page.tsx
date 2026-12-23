@@ -35,7 +35,7 @@ export default function RewardsPage() {
     const { data, error } = await sb.rpc('loyalty_center');
     if (error) throw error;
     return data as Center;
-  });
+  }, [], { key: 'rewards', ttl: 0 });
 
   async function run(key: string, fn: () => PromiseLike<{ data: unknown; error: unknown }>, ok: (d: never) => string) {
     setBusy(key);

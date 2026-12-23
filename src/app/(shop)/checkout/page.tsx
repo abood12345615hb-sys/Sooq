@@ -8,6 +8,7 @@ import { getSupabase } from '@/lib/supabase/client';
 import { fetchCart, placeOrder } from '@/lib/api/cart';
 import { useQuery } from '@/hooks/use-query';
 import { usePublicSettings, useCurrencyStore, Money } from '@/hooks/use-settings';
+import { clearCache } from '@/lib/client-cache';
 import { useCartStore } from '@/stores/cart-store';
 import type { Address } from '@/lib/types';
 import { formatNumber, formatPrice } from '@/lib/format';
@@ -37,7 +38,7 @@ function Checkout() {
   const [adding, setAdding] = useState(false);
   const [placing, setPlacing] = useState(false);
   const idemKey = useMemo(() => crypto.randomUUID(), []); // يمنع إنشاء الطلب مرتين عند الضغط المتكرر
-  const setCount = useCartStore((s) => s.setCount);
+  const setCart = useCartStore((s) => s.setCart);
 
   const methods = settings.payment_methods.filter((m) => m.enabled);
   useEffect(() => { if (methods.length && !methods.some((m) => m.key === payment)) setPayment(methods[0].key); }, [methods, payment]);
@@ -65,7 +66,8 @@ function Checkout() {
         addressId, coupon, notes, key: idemKey, payment, delivery, pickup: pickupId,
         points: usePoints ? cart.data?.points?.used ?? 0 : 0, currency,
       });
-      setCount(0);
+      setCart({ count: 0, total: 0 });
+      clearCache('orders');
       // زر واتساب يظهر في صفحة النتيجة (فتح النوافذ تلقائيًا تحجبه المتصفحات بعد عملية غير متزامنة)
       router.replace(`/checkout/result/${r.order_id}${payment !== 'cod' ? '?pay=1' : ''}`);
     } catch (e) {

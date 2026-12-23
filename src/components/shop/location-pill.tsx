@@ -13,6 +13,7 @@ export function LocationPill({ className }: { className?: string }) {
 
   useEffect(() => {
     if (!user) { setPlace(null); return; }
+    if (!window.matchMedia('(min-width: 1024px)').matches) return; // لا يظهر على الجوال فلا نطلب بياناته
     let alive = true;
     getSupabase().from('addresses').select('district, cities(name_ar)').eq('is_default', true).limit(1).maybeSingle()
       .then(({ data }: { data: { district: string | null; cities: { name_ar: string } | null } | null }) => {

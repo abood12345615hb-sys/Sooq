@@ -1,6 +1,5 @@
 'use client';
 import { useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Star, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatPrice } from '@/lib/format';
@@ -36,7 +35,7 @@ export function EmptyState({ icon, title, text, action }: { icon: React.ReactNod
   return (
     <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
       <div className="relative mb-5">
-        <div className="absolute inset-0 animate-pulse rounded-full bg-brand-200/50 blur-2xl" />
+        <div className="absolute inset-0 rounded-full bg-[radial-gradient(closest-side,rgba(158,223,225,.6),transparent)]" />
         <div className="relative grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-glow [&>svg]:h-9 [&>svg]:w-9">
           {icon}
         </div>
@@ -58,26 +57,19 @@ export function Modal({ open, onClose, title, children, wide }: {
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, [open, onClose]);
+  if (!open) return null;
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
-          <motion.div
-            role="dialog" aria-modal="true" aria-label={title}
-            className={cn('relative max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-lift sm:rounded-3xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}
-            initial={{ y: 40, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: 40, opacity: 0 }}
-            transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-          >
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold">{title}</h3>
-              <button onClick={onClose} className="rounded-xl p-2 text-ink-muted hover:bg-slate-100" aria-label="إغلاق"><X className="h-5 w-5" /></button>
-            </div>
-            {children}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div className="animate-fade-in fixed inset-0 z-50 !m-0 flex items-end justify-center p-0 sm:items-center sm:p-4">
+      <div className="absolute inset-0 bg-slate-900/45" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label={title}
+        className={cn('animate-sheet-in relative max-h-[92vh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-6 shadow-lift sm:rounded-3xl', wide ? 'sm:max-w-2xl' : 'sm:max-w-md')}>
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-bold">{title}</h3>
+          <button onClick={onClose} className="rounded-xl p-2 text-ink-muted hover:bg-slate-100" aria-label="إغلاق"><X className="h-5 w-5" /></button>
+        </div>
+        {children}
+      </div>
+    </div>
   );
 }
 
