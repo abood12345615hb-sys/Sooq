@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getPublicSupabase } from '@/lib/supabase/server';
-import { getCategories } from '@/lib/api/catalog';
+import { getCategoryTree } from '@/lib/api/catalog';
 import { CATEGORY_ART } from '@/lib/category-art';
 import { Art } from '@/components/ui/art';
 import { FastLink as Link } from '@/components/ui/fast-link';
@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = { title: 'الأقسام' };
 
 export default async function CategoriesPage() {
-  const cats = await getCategories(getPublicSupabase());
+  const cats = await getCategoryTree(getPublicSupabase());
   const top = cats.filter((c) => !c.parent_id);
   return (
     <div className="container py-6 md:py-8">

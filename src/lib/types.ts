@@ -42,7 +42,9 @@ export type CartData = {
   points?: { balance: number; max: number; used: number; discount: number; min: number; value: number };
 };
 
-export type Category = { id: number; parent_id: number | null; name_ar: string; slug: string; icon: string; color: string; sort: number };
+export type Category = { id: number; parent_id: number | null; name_ar: string; slug: string; icon: string; color: string; sort: number; section?: 'grocery' | 'gifts' | null; count?: number };
+export type DirectoryStore = { id: string; name: string; slug: string; description: string | null; logo_url: string | null; rating_avg: number; rating_count: number; city: string | null; types: number[]; cats: number[]; products: number };
+export type StoreDirectoryData = { types: { id: number; slug: string; name: string }[]; stores: DirectoryStore[] };
 
 export type MyContext = {
   profile: { id: string; full_name: string | null; phone: string | null; avatar_url: string | null; status: string; currency?: string; referral_code?: string };

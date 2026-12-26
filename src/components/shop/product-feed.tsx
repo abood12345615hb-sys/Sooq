@@ -46,7 +46,7 @@ export function ProductFeed({ initial, total, children }: { initial: ProductCard
     if (busy.current || done) return;
     busy.current = true; setLoading(true);
     try {
-      const res = await searchProducts(getSupabase(), { sort: 'newest', limit: PAGE, offset: items.length });
+      const res = await searchProducts(getSupabase(), { sort: 'newest', limit: PAGE, offset: items.length, home: true });
       setItems((prev) => {
         const seen = new Set(prev.map((p) => p.id));
         return [...prev, ...res.items.filter((p) => !seen.has(p.id))];

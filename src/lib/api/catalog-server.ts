@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { getPublicSupabase } from '@/lib/supabase/server';
-import { getCategories, getProduct } from './catalog';
+import { getCategories, getCategoryTree, getProduct, getStoreDirectory } from './catalog';
 
 /** تُستدعى من العنوان ومن الصفحة معًا، وتصل لقاعدة البيانات مرة واحدة */
 export const productOnce = cache((slug: string) => getProduct(getPublicSupabase(), slug));
@@ -18,4 +18,6 @@ export async function slugsToBuild(table: 'products' | 'stores' | 'categories', 
     return ((data ?? []) as { slug: string }[]).map(({ slug }) => ({ slug }));
   } catch { return []; }
 }
+export const treeOnce = cache(() => getCategoryTree(getPublicSupabase()));
+export const directoryOnce = cache(() => getStoreDirectory(getPublicSupabase()));
 export const categoriesOnce = cache(() => getCategories(getPublicSupabase()));

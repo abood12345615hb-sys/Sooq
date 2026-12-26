@@ -118,3 +118,8 @@ export const HUB_TIMELINE = ['pending_merchant', 'accepted', 'preparing', 'ready
 export const TICKET_CATEGORY: Record<string, string> = {
   order: 'طلب', payment: 'الدفع', delivery: 'التوصيل', return: 'إرجاع', account: 'الحساب', merchant: 'البيع على سوقي', other: 'أخرى',
 };
+export const GLOBAL_STATUS: Record<string, Meta> = {
+  submitted: { label: 'بانتظار التسعير', tone: 'orange' }, quoted: { label: 'السعر جاهز لموافقتك', tone: 'blue' }, awaiting_payment: { label: 'بانتظار الدفع', tone: 'orange' },
+  paid: { label: 'تم الدفع', tone: 'teal' }, purchased: { label: 'تم الشراء من المتجر', tone: 'teal' }, shipped: { label: 'في الشحن الدولي', tone: 'violet' },
+  arrived: { label: 'وصل إلى اليمن', tone: 'blue' }, delivered: { label: 'تم التسليم', tone: 'green' }, rejected: { label: 'تعذّر تنفيذه', tone: 'red' }, cancelled: { label: 'ملغي', tone: 'gray' },
+};

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPublicSupabase } from '@/lib/supabase/server';
 import { searchProducts } from '@/lib/api/catalog';
-import { categoriesOnce, slugsToBuild } from '@/lib/api/catalog-server';
+import { categoriesOnce, slugsToBuild, treeOnce } from '@/lib/api/catalog-server';
 import { FastLink as Link } from '@/components/ui/fast-link';
 import { CatalogResults } from '@/components/shop/catalog-results';
 import { DynamicIcon } from '@/components/ui/dynamic-icon';
@@ -24,7 +24,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const cats = await categoriesOnce();
   const cat = cats.find((c) => c.slug === slug);
   if (!cat) notFound();
-  const children = cats.filter((c) => c.parent_id === cat.id);
+  const children = (await treeOnce()).filter((c) => c.parent_id === cat.id);
   const parent = cats.find((c) => c.id === cat.parent_id);
   const result = await searchProducts(getPublicSupabase(), { category: slug, limit: PER_PAGE });
 

@@ -2,7 +2,7 @@ import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { relayAuthorized } from '@/lib/relay-auth';
 
-const ALLOWED = /^\/(?:[pcs]\/[A-Za-z0-9_-]{1,200}|stores|categories)?$/;
+const ALLOWED = /^\/(?:[pcs]\/[A-Za-z0-9_-]{1,200}|stores|categories|grocery|gifts|global)?$/;
 
 /** تستدعيه قاعدة البيانات عند تغيّر منتج أو متجر أو قسم، فتُحدَّث صفحاته المخزّنة وحدها */
 export async function POST(req: Request) {

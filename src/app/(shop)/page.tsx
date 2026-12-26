@@ -1,6 +1,6 @@
 import { ChevronLeft, Star } from 'lucide-react';
 import { getPublicSupabase } from '@/lib/supabase/server';
-import { getCategories, getStores, searchProducts } from '@/lib/api/catalog';
+import { getCategoryTree, getStores, searchProducts } from '@/lib/api/catalog';
 import { Art } from '@/components/ui/art';
 import { FastLink as Link } from '@/components/ui/fast-link';
 import { storeTone } from '@/lib/stories';
@@ -11,26 +11,28 @@ import { StoryBar } from '@/components/stories/story-bar';
 
 export const revalidate = 900; // وتُحدَّث فور تغيّر المنتجات أو المحتوى (الحالات تُجلب في المتصفح)
 
-type Block = { id: string; kind: string; title: string; subtitle: string | null; link: string | null; theme: string; ends_at: string | null };
+type Block = { id: string; kind: string; title: string; subtitle: string | null; link: string | null; theme: string; ends_at: string | null; image_url: string | null };
 type StoreRow = { id: string; name: string; slug: string; description: string | null; logo_url: string | null; rating_avg: number; rating_count: number; cities: { name_ar: string } | null };
 
 const SERVICES = [
-  { href: '/trending', label: 'الترندات', hint: 'الأكثر رواجًا الآن', img: 'sparkles', tint: '#FFECE4' },
-  { href: '/search?sort=discount', label: 'عروض اليوم', hint: 'خصومات حقيقية', img: 'label', tint: '#FFF0E3' },
-  { href: '/c/coffee-honey', label: 'عسل وبن', hint: 'من المصدر', img: 'honey-pot', tint: '#FFF5DA' },
-  { href: '/categories', label: 'كل الأقسام', hint: 'تصفّح الكل', img: 'package', tint: '#E6F6F6' },
+  { href: '/benefits', label: 'مزايا وعروض', hint: 'كوبونات وهدايا ومسابقات', img: 'label', tint: '#FFF0E3' },
+  { href: '/global', label: 'متاجر عالمية', hint: 'اطلب من شي إن وغيره', img: 'department-store', tint: '#EEEAFB' },
+  { href: '/grocery', label: 'مواد غذائية', hint: 'سوبرماركت وهايبرماركت', img: 'basket', tint: '#FFF5DA' },
+  { href: '/gifts', label: 'تحف وهدايا', hint: 'لكل مناسبة', img: 'wrapped-gift', tint: '#FCE9F1' },
 ];
 
 export default async function HomePage() {
   const sb = getPublicSupabase();
-  const [cats, blocks, first, featured] = await Promise.all([
-    getCategories(sb),
-    sb.from('content_blocks').select('id,kind,title,subtitle,link,theme,ends_at').eq('is_active', true).order('sort').then((r: { data: Block[] | null }) => r.data ?? []),
-    searchProducts(sb, { sort: 'newest', limit: 20 }),
+  const [cats, blocks, first, featured, style] = await Promise.all([
+    getCategoryTree(sb),
+    sb.from('content_blocks').select('id,kind,title,subtitle,link,theme,ends_at,image_url').eq('is_active', true).order('sort').then((r: { data: Block[] | null }) => r.data ?? []),
+    searchProducts(sb, { sort: 'newest', limit: 20, home: true }),
     getStores(sb, true),
+    sb.from('app_settings').select('value').eq('key', 'public_banner_style').maybeSingle().then((r: { data: { value: unknown } | null }) => (r.data?.value === 'photo' ? 'photo' as const : 'split' as const)),
   ]);
   const stores = (featured.length ? featured : await getStores(sb)) as unknown as StoreRow[];
   const heroes = blocks.filter((b) => b.kind === 'hero');
+  const campaigns = blocks.filter((b) => b.kind === 'banner');
   const promo = blocks.find((b) => b.kind === 'promo');
 
   return (
@@ -39,10 +41,9 @@ export default async function HomePage() {
 
       {/* البنر الرئيسي + بطاقات الخدمات */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <PromoCarousel slides={heroes} />
-        <div className="grid content-start gap-4">
-          <MultiStoreCard className="hidden lg:flex" />
-          <div className="grid grid-cols-4 gap-2.5 lg:grid-cols-2 lg:gap-3">
+        <PromoCarousel slides={heroes} look={style} />
+        <div className="grid content-start gap-4 lg:content-stretch lg:pb-7">
+          <div className="grid grid-cols-4 gap-2.5 lg:auto-rows-fr lg:grid-cols-2 lg:gap-3">
             {SERVICES.map((s) => (
               <Link key={s.href} href={s.href} className="group flex flex-col items-center gap-1.5 text-center lg:flex-row lg:gap-3 lg:rounded-[22px] lg:border lg:border-line lg:bg-white lg:p-3 lg:text-right lg:transition lg:hover:border-brand-200">
                 <span className="tint grid aspect-square w-full max-w-[76px] place-items-center rounded-[20px] lg:h-14 lg:w-14 lg:rounded-2xl" style={{ '--tint': s.tint } as React.CSSProperties}>
@@ -57,7 +58,8 @@ export default async function HomePage() {
 
       <StoryBar />
 
-      <MultiStoreCard className="lg:hidden" />
+      {/* حملة معتمدة من الإدارة؛ لا تُحجز أي مساحة عند عدم وجودها */}
+      {campaigns.length > 0 && <PromoCarousel slides={campaigns} look={style} compact />}
 
       {/* كل المنتجات بشبكة عمودية؛ بقية الأقسام تظهر بعد آخر منتج */}
       <ProductFeed initial={first.items} total={first.total}>
@@ -92,23 +94,6 @@ function SectionHead({ title, sub, href }: { title: string; sub?: string; href?:
         {sub && <p className="mt-0.5 text-xs text-ink-soft md:text-sm">{sub}</p>}
       </div>
       {href && <Link href={href} className="flex shrink-0 items-center gap-0.5 text-sm font-medium text-brand-600 hover:text-brand-700">عرض الكل <ChevronLeft className="h-4 w-4" /></Link>}
-    </div>
-  );
-}
-
-/** ميزة المنصة الأساسية: سلة واحدة من عدة متاجر */
-function MultiStoreCard({ className }: { className?: string }) {
-  return (
-    <div className={`flex items-center gap-4 rounded-[24px] bg-brand-50 p-4 md:p-5 ${className ?? ''}`}>
-      <span className="flex shrink-0">
-        {[['ت', '#079EA5'], ['ع', '#FF7916'], ['أ', '#DB2777']].map(([l, c]) => (
-          <span key={l} className="-ml-3 grid h-11 w-11 place-items-center rounded-full border-[3px] border-brand-50 text-base font-bold text-white first:ml-0" style={{ background: c }}>{l}</span>
-        ))}
-      </span>
-      <p className="text-xs leading-5 text-ink-soft md:text-[13px]">
-        <span className="block text-sm font-semibold text-ink md:text-base">اطلب من أكثر من متجر</span>
-        كل المنتجات في سلة واحدة، وتدفع مرة واحدة عند الاستلام.
-      </p>
     </div>
   );
 }

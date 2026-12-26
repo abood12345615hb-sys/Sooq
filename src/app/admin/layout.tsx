@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { BarChart3, Store, PackageCheck, ShoppingCart, Users, FolderTree, LayoutTemplate, TicketPercent, Wallet, Settings, MessageSquare, ScrollText, ShieldAlert, ShieldCheck, CircleDashed, Activity, BadgeDollarSign, BellRing, Truck, Gift, Megaphone, LifeBuoy, Calculator } from 'lucide-react';
+import { BarChart3, Store, PackageCheck, ShoppingCart, Users, FolderTree, LayoutTemplate, TicketPercent, Wallet, Settings, MessageSquare, ScrollText, ShieldAlert, ShieldCheck, CircleDashed, Activity, BadgeDollarSign, BellRing, Truck, Gift, Megaphone, LifeBuoy, Calculator, Globe } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useSession } from '@/hooks/use-session';
 import { Skeleton, EmptyState } from '@/components/ui/misc';
@@ -11,6 +11,7 @@ const nav = [
   { href: '/admin', label: 'نظرة عامة', icon: BarChart3 },
   { href: '/admin/ops', label: 'غرفة العمليات', icon: Activity },
   { href: '/admin/orders', label: 'الطلبات والعمليات', icon: ShoppingCart },
+  { href: '/admin/global', label: 'الطلبات العالمية', icon: Globe },
   { href: '/admin/payments', label: 'تأكيد المدفوعات', icon: BadgeDollarSign },
   { href: '/admin/logistics', label: 'اللوجستيات والمندوبون', icon: Truck },
   { href: '/admin/stores', label: 'المتاجر', icon: Store },

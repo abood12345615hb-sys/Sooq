@@ -1,12 +1,16 @@
-import { forwardRef } from 'react';
+import { cloneElement, forwardRef, isValidElement, useId } from 'react';
 import { cn } from '@/lib/utils';
 
 type FieldProps = { label?: string; hint?: string; error?: string | null; className?: string; children: React.ReactNode };
 export function Field({ label, hint, error, className, children }: FieldProps) {
+  const auto = useId();
+  // ربط العنوان بالحقل لقارئات الشاشة وللنقر على العنوان
+  const el = isValidElement<{ id?: string }>(children) && (children.type === Input || children.type === Select || children.type === Textarea) ? children : null;
+  const id = el ? el.props.id ?? auto : undefined;
   return (
     <div className={className}>
-      {label && <label className="label">{label}</label>}
-      {children}
+      {label && <label className="label" htmlFor={id}>{label}</label>}
+      {el ? cloneElement(el, { id }) : children}
       {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : hint ? <p className="mt-1 text-xs text-ink-muted">{hint}</p> : null}
     </div>
   );
