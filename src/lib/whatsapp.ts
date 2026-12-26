@@ -1,5 +1,4 @@
 import { formatPrice } from '@/lib/format';
-import { PAYMENT_CHANNEL } from '@/lib/status';
 
 /** يحوّل الرقم إلى صيغة wa.me الدولية (اليمن 967 افتراضيًا) */
 export function waNumber(raw: string) {
@@ -17,7 +16,7 @@ export function paymentWhatsAppLink(opts: {
     'مرحبًا سوقي 👋',
     `أرغب بإتمام دفع الطلب رقم: ${opts.orderNo}`,
     `المبلغ: ${formatPrice(opts.total)}${opts.currencyNote ? ` (${opts.currencyNote})` : ''}`,
-    `طريقة الدفع: ${PAYMENT_CHANNEL[opts.channel] ?? opts.channel}`,
+    `طريقة الدفع: ${opts.channel}`,
     opts.account ? `إلى الحساب: ${opts.account}` : '',
     'سأرسل صورة إشعار التحويل / رقم العملية هنا.',
   ].filter(Boolean);

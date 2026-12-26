@@ -3,6 +3,7 @@ import { Readex_Pro } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 import { env } from '@/lib/env';
+import { THEME_SCRIPT } from '@/lib/theme';
 
 // خط النموذج الثالث المعتمد (متغير الوزن، يُستضاف ذاتيًا عبر next/font)
 const readex = Readex_Pro({ subsets: ['arabic', 'latin'], variable: '--font-readex', display: 'swap' });
@@ -20,7 +21,8 @@ export const viewport: Viewport = { themeColor: '#079EA5', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={readex.variable}>
+    <html lang="ar" dir="rtl" className={readex.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body className="min-h-screen font-sans">
         <Providers>{children}</Providers>
       </body>

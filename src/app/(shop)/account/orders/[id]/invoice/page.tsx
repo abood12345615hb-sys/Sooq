@@ -4,7 +4,8 @@ import { Printer } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { formatDate, formatPrice } from '@/lib/format';
-import { PAYMENT_CHANNEL, PAYMENT_STATUS } from '@/lib/status';
+import { usePayLabel } from '@/hooks/use-settings';
+import { PAYMENT_STATUS } from '@/lib/status';
 import { LogoImage } from '@/components/shop/logo';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/misc';
@@ -14,6 +15,7 @@ type Line = { id: string; line_code: string; product_name: string; variant_name:
 /** فاتورة قابلة للطباعة / الحفظ PDF من المتصفح. لا تتضمن أسماء المتاجر (سياسة إخفاء البائع). */
 export default function InvoicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const payLabel = usePayLabel();
   const { data: o, loading } = useQuery(async () => {
     const { data, error } = await getSupabase().from('orders')
       .select('id,order_no,invoice_no,created_at,subtotal,discount_total,points_discount,shipping_total,grand_total,payment_channel,payment_status,address_snapshot, order_items(id,line_code,product_name,variant_name,qty,unit_price,merchant_discount_unit,coupon_discount,line_total)')
@@ -41,7 +43,7 @@ export default function InvoicePage({ params }: { params: Promise<{ id: string }
         <section className="grid gap-4 py-6 text-sm sm:grid-cols-2">
           <div><p className="mb-1 text-xs font-semibold text-ink-muted">فاتورة إلى</p><p className="font-bold">{a.recipient_name}</p><p dir="ltr" className="text-right">{a.phone}</p>
             <p className="text-ink-soft">{[a.governorate, a.city, a.district, a.street].filter(Boolean).join('، ')}</p></div>
-          <div className="sm:text-left"><p className="mb-1 text-xs font-semibold text-ink-muted">الدفع</p><p className="font-bold">{PAYMENT_CHANNEL[o.payment_channel] ?? o.payment_channel}</p>
+          <div className="sm:text-left"><p className="mb-1 text-xs font-semibold text-ink-muted">الدفع</p><p className="font-bold">{payLabel(o.payment_channel)}</p>
             <p className="text-ink-soft">{PAYMENT_STATUS[o.payment_status]?.label}</p></div>
         </section>
         <table className="w-full text-sm">

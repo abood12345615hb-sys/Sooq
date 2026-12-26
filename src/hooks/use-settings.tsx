@@ -4,11 +4,12 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { getSupabase } from '@/lib/supabase/client';
 import type { Currency, PublicSettings } from '@/lib/types';
+import { PAYMENT_CHANNEL } from '@/lib/status';
 import { formatPrice, NUM_LOCALE } from '@/lib/format';
 
 const DEFAULTS: PublicSettings = {
   payment_methods: [{ key: 'cod', label: 'الدفع عند الاستلام', enabled: true }],
-  whatsapp_number: '', hub_enabled: false, pickup_enabled: false, pickup_fee: 0, return_days: 7, support_phone: '', currency: 'YER',
+  payment_all: [], whatsapp_number: '', hub_enabled: false, pickup_enabled: false, pickup_fee: 0, return_days: 7, support_phone: '', currency: 'YER',
   loyalty: { enabled: false, point_value: 1, max_redeem_percent: 30, min_redeem: 100, daily_points: 5, streak_days: 7, streak_bonus: 50,
              purchase_percent: 0, review_spend_per_point: 0, delivery_review_enabled: false, delivery_review_points: 0, referral_inviter: 200, referral_invitee: 100, signup_points: 100 },
 };
@@ -17,7 +18,7 @@ type Firebase = { enabled: boolean; apiKey: string; authDomain: string; projectI
 type Loaded = { settings: PublicSettings; currencies: Currency[]; firebase: Firebase | null };
 
 // تُحفظ الإعدادات العامة على الجهاز عشر دقائق (المفاتيح public_* مقروءة للجميع بسياسة RLS؛ والخادم يتحقق من كل عملية)
-const KEY = 'sawqy-public-settings-1';
+const KEY = 'sawqy-public-settings-2';
 const TTL = 10 * 60_000;
 let cache: Loaded | null = null;
 let cachedAt = 0;
@@ -45,7 +46,8 @@ export async function loadPublicSettings(): Promise<Loaded> {
     const m = Object.fromEntries((rows ?? []).map((r: { key: string; value: unknown }) => [r.key.replace(/^public_/, ''), r.value]));
     const settings: PublicSettings = {
       ...DEFAULTS,
-      payment_methods: Array.isArray(m.payment_methods) ? (m.payment_methods as PublicSettings['payment_methods']) : DEFAULTS.payment_methods,
+      payment_methods: Array.isArray(m.payment_methods) ? (m.payment_methods as PublicSettings['payment_methods']).filter((x) => !x.deleted) : DEFAULTS.payment_methods,
+      payment_all: Array.isArray(m.payment_methods) ? (m.payment_methods as PublicSettings['payment_methods']) : [],
       whatsapp_number: String(m.whatsapp_number ?? ''),
       hub_enabled: m.hub_enabled === true, pickup_enabled: m.pickup_enabled === true,
       pickup_fee: Number(m.pickup_fee ?? 0), return_days: Number(m.return_days ?? 7),
@@ -72,6 +74,12 @@ export function usePublicSettings() {
   const [state, setState] = useState(cache);
   useEffect(() => { loadPublicSettings().then(setState).catch(() => {}); }, []);
   return { settings: state?.settings ?? DEFAULTS, currencies: state?.currencies ?? [], ready: !!state };
+}
+
+/** اسم طريقة الدفع كما سمّته الإدارة، حتى بعد حذفها */
+export function usePayLabel() {
+  const { settings } = usePublicSettings();
+  return (key: string) => settings.payment_all.find((m) => m.key === key)?.label ?? PAYMENT_CHANNEL[key] ?? key;
 }
 
 /** عملة العرض المختارة (الأسعار مخزّنة بالريال اليمني، والتحويل للعرض فقط) */

@@ -1,19 +1,20 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Banknote, Coins, ShieldCheck, Truck } from 'lucide-react';
+import { Banknote, Coins, Percent, Plus, ShieldCheck, Trash2, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { loadSettings, saveSetting } from '@/lib/api/admin';
 import type { PaymentMethod } from '@/lib/types';
+import { formatNumber } from '@/lib/format';
 import { errorMessage } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/misc';
 
 const KEYS = ['public_payment_methods', 'public_whatsapp_number', 'public_support_phone', 'payment_window_minutes', 'cod_max_amount', 'public_cod_governorates', 'public_hub_enabled',
-  'public_pickup_enabled', 'public_pickup_fee', 'hub_allow_partial', 'batch_cycle_minutes', 'merchant_sla_hours', 'settlement_hold_days', 'admin_mfa_required'];
+  'public_pickup_enabled', 'public_pickup_fee', 'hub_allow_partial', 'batch_cycle_minutes', 'merchant_sla_hours', 'settlement_hold_days', 'admin_mfa_required', 'commission_base'];
 const NUMS: [string, string, string][] = [
   ['payment_window_minutes', 'مهلة الدفع المسبق (دقائق)', 'يُلغى الطلب غير المدفوع تلقائيًا بعدها ويُعاد المخزون'],
   ['cod_max_amount', 'أقصى مبلغ للدفع عند الاستلام (0 = بلا حد)', ''],
@@ -46,6 +47,17 @@ export function PlatformSettings() {
   const methods = (v.public_payment_methods as PaymentMethod[]) ?? [];
   const codGovs = Array.isArray(v.public_cod_governorates) ? (v.public_cod_governorates as number[]) : null; // null = كل المحافظات
   const setM = (i: number, patch: Partial<PaymentMethod>) => setV({ ...v, public_payment_methods: methods.map((m, j) => (j === i ? { ...m, ...patch } : m)) });
+  // المفتاح داخلي وثابت؛ الاسم يتغيّر متى شئت
+  const addM = () => {
+    const key = 'w_' + Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => String.fromCharCode(97 + (n % 26))).join('');
+    setV({ ...v, public_payment_methods: [...methods, { key, label: '', account: '', enabled: true }] });
+  };
+  const removeM = (i: number) => {
+    const m = methods[i];
+    if (m.label && !confirm(`حذف «${m.label}»؟ لن تظهر للعملاء بعد الحفظ، ويبقى اسمها في الطلبات السابقة.`)) return;
+    const saved = (data?.public_payment_methods as PaymentMethod[] | undefined)?.some((x) => x.key === m.key);
+    setV({ ...v, public_payment_methods: saved ? methods.map((x, j) => (j === i ? { ...x, enabled: false, deleted: true } : x)) : methods.filter((_, j) => j !== i) });
+  };
   const bool = (k: string, l: string, hint?: string) => (
     <label className="flex items-start gap-2 rounded-xl bg-mist p-3 text-sm"><input type="checkbox" className="mt-1" checked={v[k] === true} onChange={(e) => setV({ ...v, [k]: e.target.checked })} />
       <span><b>{l}</b>{hint && <span className="block text-xs text-ink-muted">{hint}</span>}</span></label>
@@ -61,13 +73,15 @@ export function PlatformSettings() {
           <Field label="رقم خدمة العملاء"><Input dir="ltr" value={String(v.public_support_phone ?? '')} onChange={(e) => setV({ ...v, public_support_phone: e.target.value.replace(/[^\d+ ]/g, '') })} /></Field>
         </div>
         <div className="space-y-2">
-          {methods.map((m, i) => (
-            <div key={m.key} className="grid items-center gap-2 rounded-xl bg-mist p-3 sm:grid-cols-[auto_1fr_1.4fr]">
-              <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={m.enabled} onChange={(e) => setM(i, { enabled: e.target.checked })} /> {m.label}</label>
-              <Input className="h-10" value={m.label} onChange={(e) => setM(i, { label: e.target.value.slice(0, 40) })} />
-              {m.key !== 'cod' ? <Input className="h-10" dir="ltr" placeholder="رقم الحساب / المحفظة الذي يحوّل إليه العميل" value={m.account ?? ''} onChange={(e) => setM(i, { account: e.target.value.slice(0, 80) })} /> : <span className="text-xs text-ink-muted">نقدًا للمندوب</span>}
+          {methods.map((m, i) => (m.deleted ? null : (
+            <div key={m.key} className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-mist p-3 sm:grid-cols-[110px_1fr_1.4fr_44px]">
+              <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={m.enabled} onChange={(e) => setM(i, { enabled: e.target.checked })} /> {m.enabled ? 'مفعّلة' : 'متوقفة'}</label>
+              <Input aria-label="اسم الطريقة" placeholder="اسم المحفظة أو البنك" className="col-span-2 row-start-2 h-10 sm:col-span-1 sm:row-start-auto" value={m.label} onChange={(e) => setM(i, { label: e.target.value.slice(0, 40) })} />
+              {m.key !== 'cod' ? <Input aria-label="رقم الحساب" className="col-span-2 row-start-3 h-10 sm:col-span-1 sm:row-start-auto" dir="ltr" placeholder="رقم الحساب / المحفظة الذي يحوّل إليه العميل" value={m.account ?? ''} onChange={(e) => setM(i, { account: e.target.value.slice(0, 80) })} /> : <span className="col-span-2 text-xs text-ink-muted sm:col-span-1">نقدًا للمندوب</span>}
+              {m.key !== 'cod' && <button type="button" aria-label={`حذف ${m.label}`} onClick={() => removeM(i)} className="col-start-2 row-start-1 grid h-10 w-10 place-items-center rounded-xl text-red-600 hover:bg-red-50 sm:col-start-auto sm:row-start-auto"><Trash2 className="h-4 w-4" /></button>}
             </div>
-          ))}
+          )))}
+          <Button variant="outline" onClick={addM}><Plus className="h-4 w-4" /> محفظة أو حساب جديد</Button>
         </div>
         <div className="rounded-xl bg-mist p-3">
           <p className="text-sm font-bold">المحافظات المتاح فيها الدفع عند الاستلام</p>
@@ -87,6 +101,7 @@ export function PlatformSettings() {
           </div>
         </div>
         <Button loading={busy === 'pay'} onClick={() => {
+          if (methods.some((m) => !m.deleted && m.label.trim().length < 2)) return toast.error('اكتب اسم كل محفظة');
           if (!methods.some((m) => m.enabled)) return toast.error('فعّل طريقة دفع واحدة على الأقل');
           save(['public_payment_methods', 'public_whatsapp_number', 'public_support_phone', 'payment_window_minutes', 'cod_max_amount', 'public_cod_governorates'], 'pay');
         }}>حفظ إعدادات الدفع</Button>
@@ -103,6 +118,19 @@ export function PlatformSettings() {
           {NUMS.map(([k, l, h]) => <Field key={k} label={l} hint={h || undefined}><Input inputMode="numeric" value={String(v[k] ?? 0)} onChange={(e) => setV({ ...v, [k]: Number(e.target.value.replace(/\D/g, '')) || 0 })} /></Field>)}
         </div>
         <Button loading={busy === 'ops'} onClick={() => save(['public_hub_enabled', 'public_pickup_enabled', 'hub_allow_partial', 'public_pickup_fee', 'batch_cycle_minutes', 'merchant_sla_hours', 'settlement_hold_days', 'payment_window_minutes', 'cod_max_amount'], 'ops')}>حفظ إعدادات التشغيل</Button>
+      </section>
+
+      <section className="card space-y-3 p-5">
+        <h2 className="flex items-center gap-2 font-bold"><Percent className="h-5 w-5 text-brand-600" /> أساس العمولة</h2>
+        <p className="text-xs text-ink-muted">عندما يخفّض التاجر سعر منتجه بنفسه. أكواد الخصم لا تنقص العمولة في الحالتين. يسري على الطلبات الجديدة فقط.</p>
+        <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="أساس العمولة">
+          {([['discounted', 'على السعر المخفّض', 9000], ['original', 'على السعر الأصلي', 10000]] as const).map(([k, l, b]) => {
+            const on = (v.commission_base === 'original' ? 'original' : 'discounted') === k;
+            return <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setV({ ...v, commission_base: k })} className={`rounded-xl p-3 text-right text-sm ring-2 ${on ? 'bg-brand-50 ring-brand-500' : 'ring-slate-200'}`}>
+              <b className="block">{l}</b><span className="text-xs text-ink-muted">منتج 10,000 خُفّض إلى 9,000 بعمولة 10%: العمولة {formatNumber(b / 10)} ر.ي</span></button>;
+          })}
+        </div>
+        <Button loading={busy === 'com'} onClick={() => save(['commission_base'], 'com')}>حفظ أساس العمولة</Button>
       </section>
 
       <section className="card space-y-3 p-5">

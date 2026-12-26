@@ -6,7 +6,8 @@ import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { useSession } from '@/hooks/use-session';
 import { formatDate, formatNumber, formatPrice } from '@/lib/format';
-import { GLOBAL_STATUS, PAYMENT_CHANNEL } from '@/lib/status';
+import { usePayLabel } from '@/hooks/use-settings';
+import { GLOBAL_STATUS } from '@/lib/status';
 import { supportWhatsAppLink } from '@/lib/whatsapp';
 import { pretty, type GlobalOrder, type GlobalStore } from '@/lib/global-orders';
 import { errorMessage } from '@/lib/utils';
@@ -25,6 +26,7 @@ const num = (v: string) => v.replace(/[^\d.]/g, '');
 export default function AdminGlobal() {
   const sb = getSupabase();
   const { isFinance, isAdmin } = useSession();
+  const payLabel = usePayLabel();
   const [tab, setTab] = useState('submitted');
   const [act, setAct] = useState<Act | null>(null);
   const [f, setF] = useState<Record<string, string>>({});
@@ -82,7 +84,7 @@ export default function AdminGlobal() {
                 ))}</ul>
                 {o.note && <p className="text-sm">ملاحظة العميل: {o.note}</p>}
                 {o.closed_reason && <p className="text-sm text-red-600">السبب: {o.closed_reason}</p>}
-                {o.total && <p className="text-sm">السعر <b>{formatPrice(o.total)}</b> <span className="text-xs text-ink-muted">({o.foreign_total} {o.fx_currency} × {formatNumber(o.fx_rate!)})</span>{o.payment_channel && ` · ${PAYMENT_CHANNEL[o.payment_channel] ?? o.payment_channel}`}{o.payment_ref && <> · مرجع <span dir="ltr">{o.payment_ref}</span></>}{o.purchase_cost != null && <> · كلفة الشراء {formatPrice(o.purchase_cost)}</>}{o.quote_expired && <span className="text-red-600"> · انتهت مدة السعر</span>}</p>}
+                {o.total && <p className="text-sm">السعر <b>{formatPrice(o.total)}</b> <span className="text-xs text-ink-muted">({o.foreign_total} {o.fx_currency} × {formatNumber(o.fx_rate!)})</span>{o.payment_channel && ` · ${payLabel(o.payment_channel)}`}{o.payment_ref && <> · مرجع <span dir="ltr">{o.payment_ref}</span></>}{o.purchase_cost != null && <> · كلفة الشراء {formatPrice(o.purchase_cost)}</>}{o.quote_expired && <span className="text-red-600"> · انتهت مدة السعر</span>}</p>}
                 <div className="flex flex-wrap gap-2">
                   {['submitted', 'quoted'].includes(o.status) && <Button size="sm" onClick={() => start(o, 'quote')}>{o.status === 'quoted' ? 'تعديل السعر' : 'تسعير'}</Button>}
                   {o.status === 'awaiting_payment' && isFinance && <Button size="sm" onClick={() => start(o, 'pay')}>تأكيد الدفع</Button>}

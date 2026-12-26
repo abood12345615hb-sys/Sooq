@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { formatDate, formatPrice } from '@/lib/format';
-import { FULFILLMENT_LABEL, HUB_TIMELINE, ORDER_STATUS, PAYMENT_CHANNEL, PAYMENT_STATUS, SUB_STATUS, SUB_TIMELINE } from '@/lib/status';
-import { usePublicSettings } from '@/hooks/use-settings';
+import { FULFILLMENT_LABEL, HUB_TIMELINE, ORDER_STATUS, PAYMENT_STATUS, SUB_STATUS, SUB_TIMELINE } from '@/lib/status';
+import { usePayLabel, usePublicSettings } from '@/hooks/use-settings';
 import { paymentWhatsAppLink } from '@/lib/whatsapp';
 import { errorMessage, cn } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/badge';
@@ -28,6 +28,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
   const [ret, setRet] = useState<Item | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const { settings } = usePublicSettings();
+  const payLabel = usePayLabel();
 
   const { data, loading, reload } = useQuery(async () => {
     const { data: order, error } = await sb.from('orders')
@@ -62,8 +63,8 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
     : subs;
   const orderCode = (order.order_delivery_codes as { code: string } | null)?.code;
   const awaiting = order.status === 'pending_payment' && order.payment_status === 'unpaid';
-  const method = settings.payment_methods.find((m) => m.key === order.payment_channel);
-  const wa = awaiting ? paymentWhatsAppLink({ number: settings.whatsapp_number, orderNo: order.order_no, total: Number(order.grand_total), channel: order.payment_channel, account: method?.account }) : null;
+  const method = settings.payment_all.find((m) => m.key === order.payment_channel);
+  const wa = awaiting ? paymentWhatsAppLink({ number: settings.whatsapp_number, orderNo: order.order_no, total: Number(order.grand_total), channel: payLabel(order.payment_channel), account: method?.account }) : null;
 
   return (
     <div className="space-y-5">
@@ -85,7 +86,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
         <div className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
           <p className="flex items-center gap-2 font-bold text-amber-900"><Clock className="h-5 w-5" /> بانتظار تأكيد الدفع</p>
           <p className="mt-1 text-sm leading-6 text-amber-900/80">
-            حوّل {formatPrice(order.grand_total)} عبر {PAYMENT_CHANNEL[order.payment_channel] ?? order.payment_channel}{method?.account ? <> إلى <b dir="ltr">{method.account}</b></> : null} ثم أرسل الإشعار عبر واتساب.
+            حوّل {formatPrice(order.grand_total)} عبر {payLabel(order.payment_channel)}{method?.account ? <> إلى <b dir="ltr">{method.account}</b></> : null} ثم أرسل الإشعار عبر واتساب.
             {order.payment_due_at && <> المهلة حتى {formatDate(order.payment_due_at)}.</>}
           </p>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white"><MessageCircle className="h-4 w-4" /> إرسال إثبات الدفع</a>}
@@ -186,7 +187,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
           <div className="flex justify-between"><span className="text-ink-soft">المنتجات</span><b>{formatPrice(order.subtotal)}</b></div>
           {order.discount_total > 0 && <div className="flex justify-between"><span className="text-ink-soft">الخصومات</span><b className="text-emerald-600">- {formatPrice(order.discount_total)}</b></div>}
           <div className="flex justify-between"><span className="text-ink-soft">رسوم التوصيل</span><b>{formatPrice(order.shipping_total)}</b></div>
-          <div className="flex justify-between"><span className="text-ink-soft">طريقة الدفع</span><b>{PAYMENT_CHANNEL[order.payment_channel] ?? order.payment_channel}</b></div>
+          <div className="flex justify-between"><span className="text-ink-soft">طريقة الدفع</span><b>{payLabel(order.payment_channel)}</b></div>
           <div className="flex justify-between border-t border-slate-100 pt-2 text-base"><span className="font-bold">الإجمالي</span><b className="text-brand-700">{formatPrice(order.grand_total)}</b></div>
         </div>
       </div>

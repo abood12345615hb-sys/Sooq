@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { ChatList, ChatThread } from '@/components/chat';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
@@ -16,8 +17,10 @@ import { Skeleton } from '@/components/ui/misc';
 export default function SupportAdmin() {
   const sb = getSupabase();
   const [tab, setTab] = useState('open');
+  const [chat, setChat] = useState<string | null>(null);
+  useEffect(() => { if (new URLSearchParams(location.search).get('tab') === 'chats') setTab('chats'); }, []);
   const tickets = useQuery(async () => {
-    if (tab === 'questions') return [];
+    if (tab === 'questions' || tab === 'chats') return [];
     let q = sb.from('support_tickets').select('id,ticket_no,subject,category,status,updated_at, profiles:user_id(full_name)');
     if (tab !== 'all') q = q.eq('status', tab);
     return ((await q.order('updated_at', { ascending: false }).limit(200)).data ?? []) as unknown as { id: string; ticket_no: string; subject: string; category: string; status: string; updated_at: string; profiles: { full_name: string | null } | null }[];
@@ -36,8 +39,8 @@ export default function SupportAdmin() {
   return (
     <div>
       <PageHeader title="الدعم والأسئلة" subtitle="تذاكر العملاء وأسئلة المنتجات" />
-      <Tabs value={tab} onChange={setTab} tabs={[{ v: 'open', l: 'مفتوحة' }, { v: 'pending', l: 'بانتظار العميل' }, { v: 'resolved', l: 'محلولة' }, { v: 'all', l: 'كل التذاكر' }, { v: 'questions', l: 'أسئلة المنتجات' }]} />
-      {tab !== 'questions' ? (tickets.loading ? <Skeleton className="h-64" /> : (
+      <Tabs value={tab} onChange={setTab} tabs={[{ v: 'open', l: 'مفتوحة' }, { v: 'pending', l: 'بانتظار العميل' }, { v: 'resolved', l: 'محلولة' }, { v: 'all', l: 'كل التذاكر' }, { v: 'questions', l: 'أسئلة المنتجات' }, { v: 'chats', l: 'بلاغات المحادثات' }]} />
+      {tab === 'chats' ? (chat ? <ChatThread id={chat} onBack={() => setChat(null)} /> : <ChatList reported onOpen={setChat} empty="تظهر هنا المحادثات التي أبلغ عنها عميل أو تاجر." />) : tab !== 'questions' ? (tickets.loading ? <Skeleton className="h-64" /> : (
         <Table head={['التذكرة', 'العميل', 'القسم', 'آخر تحديث', 'الحالة', '']} empty={!tickets.data?.length}>
           {tickets.data?.map((t) => (
             <tr key={t.id}><Td><b>{t.subject}</b><span className="block text-xs text-ink-muted" dir="ltr">{t.ticket_no}</span></Td><Td>{t.profiles?.full_name ?? '—'}</Td>

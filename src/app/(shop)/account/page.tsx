@@ -7,6 +7,7 @@ import { errorMessage } from '@/lib/utils';
 import { phoneSchema } from '@/lib/validation';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/field';
+import { ThemeSection } from '@/components/ui/theme-picker';
 import { usePublicSettings, useCurrencyStore } from '@/hooks/use-settings';
 
 export default function ProfilePage() {
@@ -25,6 +26,8 @@ export default function ProfilePage() {
     toast.success('تم الحفظ'); refresh();
   }
   return (
+    <div className="space-y-4">
+    <ThemeSection />
     <div className="tile p-4 md:p-6">
       <h1 className="mb-5 text-xl font-semibold md:text-2xl">الملف الشخصي</h1>
       <div className="grid max-w-xl gap-4">
@@ -34,6 +37,7 @@ export default function ProfilePage() {
         <Button className="w-full sm:w-fit" loading={saving} onClick={save}>حفظ التغييرات</Button>
         <CurrencyPicker />
       </div>
+    </div>
     </div>
   );
 }

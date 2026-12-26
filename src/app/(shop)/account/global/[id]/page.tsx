@@ -4,7 +4,7 @@ import { Clock, ExternalLink, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
-import { usePublicSettings } from '@/hooks/use-settings';
+import { usePayLabel, usePublicSettings } from '@/hooks/use-settings';
 import { formatDate, formatNumber, formatPrice } from '@/lib/format';
 import { GLOBAL_STATUS } from '@/lib/status';
 import { paymentWhatsAppLink, supportWhatsAppLink } from '@/lib/whatsapp';
@@ -18,6 +18,7 @@ export default function GlobalOrderPage({ params }: { params: Promise<{ id: stri
   const { id } = use(params);
   const sb = getSupabase();
   const { settings } = usePublicSettings();
+  const payLabel = usePayLabel();
   const [channel, setChannel] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const { data: o, loading, reload } = useQuery(async () => {
@@ -28,8 +29,8 @@ export default function GlobalOrderPage({ params }: { params: Promise<{ id: stri
   if (loading && !o) return <Skeleton className="h-96" />;
   if (!o) return <p className="tile p-6">الطلب غير موجود</p>;
   const methods = settings.payment_methods.filter((m) => m.enabled && m.key !== 'cod');
-  const method = methods.find((m) => m.key === (o.payment_channel ?? channel));
-  const wa = o.status === 'awaiting_payment' && o.total ? paymentWhatsAppLink({ number: settings.whatsapp_number, orderNo: o.order_no, total: o.total, channel: o.payment_channel!, account: method?.account }) : null;
+  const method = settings.payment_all.find((m) => m.key === (o.payment_channel ?? channel));
+  const wa = o.status === 'awaiting_payment' && o.total ? paymentWhatsAppLink({ number: settings.whatsapp_number, orderNo: o.order_no, total: o.total, channel: payLabel(o.payment_channel!), account: method?.account }) : null;
 
   async function call(k: string, fn: string, args: Record<string, unknown>, ok: string) {
     setBusy(k);
@@ -70,7 +71,7 @@ export default function GlobalOrderPage({ params }: { params: Promise<{ id: stri
             </div>
           ))}
           {o.status === 'awaiting_payment' && (
-            <div className="rounded-xl bg-amber-50 p-3 text-sm leading-6 text-amber-900">حوّل {formatPrice(o.total)} عبر {method?.label ?? o.payment_channel}{method?.account && <> إلى <b dir="ltr">{method.account}</b></>} ثم أرسل الإشعار. نبدأ الشراء بعد تأكيد الدفع.
+            <div className="rounded-xl bg-amber-50 p-3 text-sm leading-6 text-amber-900">حوّل {formatPrice(o.total)} عبر {payLabel(o.payment_channel!)}{method?.account && <> إلى <b dir="ltr">{method.account}</b></>} ثم أرسل الإشعار. نبدأ الشراء بعد تأكيد الدفع.
               {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-2 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] font-bold text-white"><MessageCircle className="h-4 w-4" /> إرسال إثبات الدفع</a>}</div>
           )}
           {o.tracking && <p className="text-sm">رقم التتبع: <b dir="ltr" className="select-all">{o.tracking}</b></p>}

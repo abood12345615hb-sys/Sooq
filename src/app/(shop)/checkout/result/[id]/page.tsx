@@ -17,11 +17,12 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   ]);
   if (!order) notFound();
   const set = Object.fromEntries((rows ?? []).map((r: { key: string; value: unknown }) => [r.key, r.value]));
-  const methods = (Array.isArray(set.public_payment_methods) ? set.public_payment_methods : []) as { key: string; account?: string }[];
+  const methods = (Array.isArray(set.public_payment_methods) ? set.public_payment_methods : []) as { key: string; label?: string; account?: string }[];
+  const payLabel = methods.find((m) => m.key === order.payment_channel)?.label ?? PAYMENT_CHANNEL[order.payment_channel] ?? order.payment_channel;
   const awaiting = order.status === 'pending_payment' && order.payment_status === 'unpaid';
   const wa = awaiting ? paymentWhatsAppLink({
     number: String(set.public_whatsapp_number ?? ''), orderNo: order.order_no, total: Number(order.grand_total),
-    channel: order.payment_channel, account: methods.find((m) => m.key === order.payment_channel)?.account,
+    channel: payLabel, account: methods.find((m) => m.key === order.payment_channel)?.account,
   }) : null;
   const account = methods.find((m) => m.key === order.payment_channel)?.account;
   const n = order.sub_orders?.length ?? 1;
@@ -40,7 +41,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
       {awaiting ? (
         <div className="mt-6 w-full max-w-md rounded-3xl bg-white p-5 text-right shadow-soft ring-1 ring-slate-100">
           <p className="text-sm leading-7 text-ink-soft">
-            حوّل المبلغ عبر <b className="text-ink">{PAYMENT_CHANNEL[order.payment_channel] ?? order.payment_channel}</b>
+            حوّل المبلغ عبر <b className="text-ink">{payLabel}</b>
             {account ? <> إلى <b className="text-ink" dir="ltr">{account}</b></> : null}، ثم أرسل صورة الإشعار أو رقم العملية عبر واتساب.
           </p>
           {order.payment_due_at && <p className="mt-2 text-xs text-accent-600">يُلغى الطلب تلقائيًا إن لم يُؤكَّد الدفع قبل {formatDate(order.payment_due_at)}.</p>}

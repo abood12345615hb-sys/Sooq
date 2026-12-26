@@ -1,7 +1,7 @@
 'use client';
 import { FastLink as Link } from '@/components/ui/fast-link';
 import { usePathname } from 'next/navigation';
-import { Bell, Gift, Globe, Heart, LifeBuoy, MapPin, Package, RotateCcw, Shield, User } from 'lucide-react';
+import { Bell, Gift, Globe, Heart, LifeBuoy, MapPin, MessageCircle, Package, RotateCcw, Shield, User } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { cn } from '@/lib/utils';
 
@@ -9,6 +9,7 @@ const links = [
   { href: '/account', label: 'الملف الشخصي', icon: User },
   { href: '/account/orders', label: 'طلباتي', icon: Package },
   { href: '/account/global', label: 'طلبات عالمية', icon: Globe },
+  { href: '/account/chats', label: 'محادثاتي', icon: MessageCircle },
   { href: '/account/rewards', label: 'نقاطي ومكافآتي', icon: Gift },
   { href: '/account/addresses', label: 'العناوين', icon: MapPin },
   { href: '/account/wishlist', label: 'المفضلة', icon: Heart },

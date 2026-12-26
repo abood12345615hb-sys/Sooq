@@ -65,7 +65,7 @@ export function OrderReview({ orderId, onDone }: { orderId: string; onDone: () =
         <button onClick={() => setOpen(true)} className="flex w-full items-center gap-3 rounded-2xl bg-amber-50 p-4 text-right ring-1 ring-amber-200 transition hover:bg-amber-100">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-400 text-amber-950"><Star className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1">
-            <b className="block text-amber-950">{total > 0 ? 'قيّم منتجاتك واستلم نقاطك' : 'قيّم منتجاتك'}</b>
+            <b className="block text-amber-900">{total > 0 ? 'قيّم منتجاتك واستلم نقاطك' : 'قيّم منتجاتك'}</b>
             <span className="text-xs text-amber-900">{total > 0 ? `حتى ${formatNumber(total)} نقطة على ${formatNumber(items.length)} من منتجات هذا الطلب` : 'رأيك يساعد غيرك على الاختيار'}</span>
           </span>
         </button>

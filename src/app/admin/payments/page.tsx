@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { formatDate, formatPrice, timeAgo } from '@/lib/format';
-import { PAYMENT_CHANNEL } from '@/lib/status';
+import { usePayLabel } from '@/hooks/use-settings';
 import { supportWhatsAppLink } from '@/lib/whatsapp';
 import { errorMessage } from '@/lib/utils';
 import { PageHeader } from '@/components/dashboard/shell';
@@ -19,6 +19,7 @@ type Refund = { id: string; order_no: string; total: number; channel: string; ph
 
 export default function PaymentsPage() {
   const sb = getSupabase();
+  const payLabel = usePayLabel();
   const [tab, setTab] = useState('pending');
   const [confirm, setConfirm] = useState<Pending | null>(null);
   const [refund, setRefund] = useState<Refund | null>(null);
@@ -61,7 +62,7 @@ export default function PaymentsPage() {
               <tr key={p.id}>
                 <Td dir="ltr" className="font-semibold">{p.order_no}<span className="block text-[11px] font-normal text-ink-muted">{timeAgo(p.created_at)}</span></Td>
                 <Td>{p.customer}<span className="block text-xs text-ink-muted" dir="ltr">{p.phone}</span></Td>
-                <Td>{PAYMENT_CHANNEL[p.channel] ?? p.channel}</Td>
+                <Td>{payLabel(p.channel)}</Td>
                 <Td className="font-bold">{formatPrice(p.total)}</Td>
                 <Td className={late ? 'text-xs text-red-600' : 'text-xs'}>{p.due_at ? formatDate(p.due_at) : '—'}</Td>
                 <Td><div className="flex gap-1">
@@ -75,7 +76,7 @@ export default function PaymentsPage() {
       ) : (
         <Table head={['الطلب', 'الهاتف', 'الطريقة', 'المبلغ', '']} empty={!data?.refunds.length}>
           {data?.refunds.map((r) => (
-            <tr key={r.id}><Td dir="ltr" className="font-semibold">{r.order_no}</Td><Td dir="ltr">{r.phone}</Td><Td>{PAYMENT_CHANNEL[r.channel] ?? r.channel}</Td><Td className="font-bold">{formatPrice(r.total)}</Td>
+            <tr key={r.id}><Td dir="ltr" className="font-semibold">{r.order_no}</Td><Td dir="ltr">{r.phone}</Td><Td>{payLabel(r.channel)}</Td><Td className="font-bold">{formatPrice(r.total)}</Td>
               <Td><Button size="sm" variant="accent" onClick={() => setRefund(r)}>تسجيل الاسترداد</Button></Td></tr>
           ))}
         </Table>
@@ -83,7 +84,7 @@ export default function PaymentsPage() {
 
       <Modal open={!!confirm} onClose={() => setConfirm(null)} title={`تأكيد دفع ${confirm?.order_no ?? ''}`}>
         <div className="space-y-3">
-          <p className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">تأكد من وصول المبلغ فعليًا إلى حساب {PAYMENT_CHANNEL[confirm?.channel ?? ''] ?? ''} قبل التأكيد. الإجراء مُسجّل في سجل التدقيق والقيود المحاسبية.</p>
+          <p className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">تأكد من وصول المبلغ فعليًا إلى حساب {payLabel(confirm?.channel ?? '')} قبل التأكيد. الإجراء مُسجّل في سجل التدقيق والقيود المحاسبية.</p>
           <Field label="رقم العملية / مرجع الحوالة"><Input dir="ltr" maxLength={120} value={ref} onChange={(e) => setRef(e.target.value)} /></Field>
           <Field label="المبلغ المستلم (ر.ي)"><Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} /></Field>
           <Button className="w-full" loading={busy} disabled={!ref.trim()} onClick={doConfirm}>تأكيد</Button>

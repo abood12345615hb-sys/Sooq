@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { FastLink as Link } from '@/components/ui/fast-link';
-import { Bell, Boxes, Gift, Heart, LayoutDashboard, LogOut, Package, ShieldCheck, ShoppingCart, Store, Truck, User } from 'lucide-react';
+import { Bell, Boxes, Gift, Heart, LayoutDashboard, LogOut, MessageCircle, Package, ShieldCheck, ShoppingCart, Store, Truck, User } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
+import { ThemeButton } from '@/components/ui/theme-picker';
 import { Logo } from './logo';
 import { SearchBar } from './search-bar';
 import { LocationPill } from './location-pill';
@@ -56,6 +57,7 @@ export function Header() {
         </div>
 
         <nav className="mr-auto flex items-center gap-2 md:mr-0">
+          {path === '/' && <ThemeButton />}
           {user && (
             <Link href="/account/notifications" className="relative grid h-11 w-11 place-items-center rounded-2xl bg-mist text-ink transition hover:bg-brand-50 md:h-12 md:w-12" aria-label="الإشعارات">
               <Bell className="h-5 w-5" />
@@ -89,6 +91,7 @@ export function Header() {
                     </div>
                     <MenuLink href="/account" icon={<User />} onClick={() => setMenu(false)}>حسابي</MenuLink>
                     <MenuLink href="/account/orders" icon={<Package />} onClick={() => setMenu(false)}>طلباتي</MenuLink>
+                    <MenuLink href="/account/chats" icon={<MessageCircle />} onClick={() => setMenu(false)}>محادثاتي</MenuLink>
                     <MenuLink href="/account/rewards" icon={<Gift />} onClick={() => setMenu(false)}>نقاطي{ctx?.points ? ` (${ctx.points})` : ''}</MenuLink>
                     {isCourier && <MenuLink href="/courier" icon={<Truck />} onClick={() => setMenu(false)}>تطبيق المندوب</MenuLink>}
                     {isHub && <MenuLink href="/hub" icon={<Boxes />} onClick={() => setMenu(false)}>مركز التجميع</MenuLink>}

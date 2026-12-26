@@ -73,10 +73,12 @@ export type StoryGroup = {
 };
 
 // ---------- الدفع والإعدادات العامة ----------
-export type PaymentMethod = { key: string; label: string; enabled: boolean; account?: string };
+export type PaymentMethod = { key: string; label: string; enabled: boolean; account?: string; deleted?: boolean };
 export type Currency = { code: string; name_ar: string; symbol: string; rate: number; decimals: number };
 export type PublicSettings = {
-  payment_methods: PaymentMethod[]; whatsapp_number: string; hub_enabled: boolean; pickup_enabled: boolean;
+  payment_methods: PaymentMethod[];
+  /** كل الطرق ومنها المحذوفة: لأسماء الطلبات السابقة وحساباتها */
+  payment_all: PaymentMethod[]; whatsapp_number: string; hub_enabled: boolean; pickup_enabled: boolean;
   pickup_fee: number; return_days: number; support_phone: string; currency: string;
   loyalty: { enabled: boolean; point_value: number; max_redeem_percent: number; min_redeem: number; daily_points: number;
              streak_days: number; streak_bonus: number; purchase_percent: number; review_spend_per_point: number; delivery_review_enabled: boolean; delivery_review_points: number;

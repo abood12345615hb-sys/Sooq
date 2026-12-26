@@ -4,7 +4,8 @@ import { AlertTriangle, BadgeDollarSign, Banknote, Boxes, LifeBuoy, Megaphone, M
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { formatNumber, formatPrice } from '@/lib/format';
-import { FULFILLMENT_LABEL, PAYMENT_CHANNEL, SUB_STATUS } from '@/lib/status';
+import { usePayLabel } from '@/hooks/use-settings';
+import { FULFILLMENT_LABEL, SUB_STATUS } from '@/lib/status';
 import { PageHeader } from '@/components/dashboard/shell';
 import { AreaChart, Donut, Funnel, HBars, HoursChart, KpiCard, PeriodTabs, QuickActions } from '@/components/dashboard/charts';
 import { Skeleton } from '@/components/ui/misc';
@@ -28,6 +29,7 @@ const STATUS_COLOR: Record<string, string> = {
 };
 
 export default function AdminHome() {
+  const payLabel = usePayLabel();
   const [days, setDays] = useState(30);
   const { data: d, loading, error } = useQuery(async () => {
     const { data, error } = await getSupabase().rpc('admin_overview', { p_days: days });
@@ -80,7 +82,7 @@ export default function AdminHome() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Donut title="حالات الشحنات" items={Object.entries(d.status).map(([k, v]) => ({ label: SUB_STATUS[k]?.label ?? k, value: v, color: STATUS_COLOR[k] }))} />
         <Donut title="طرق الدفع (قيمة)" format={formatPrice} center={formatNumber(d.payments.reduce((s, p) => s + p.n, 0))}
-          items={d.payments.map((p) => ({ label: PAYMENT_CHANNEL[p.k] ?? p.k, value: Number(p.total) }))} />
+          items={d.payments.map((p) => ({ label: payLabel(p.k), value: Number(p.total) }))} />
         <Donut title="مسارات التوصيل" items={Object.entries(d.fulfillment).map(([k, v]) => ({ label: FULFILLMENT_LABEL[k] ?? k, value: v }))} />
       </div>
 

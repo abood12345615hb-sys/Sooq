@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { BadgeCheck, Bell, Clock, Minus, Plus, ShoppingBag, Star, Store, Truck } from 'lucide-react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { BadgeCheck, Bell, Clock, MessageCircle, Minus, Plus, ShoppingBag, Star, Store, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ProductDetail } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -32,6 +32,16 @@ export function BuyBox({ product, storeSlug }: { product: ProductDetail; storeSl
   const showStore = !!storeSlug && offer?.store.slug === storeSlug;
   const [qty, setQty] = useState(1);
   const { add, busy } = useAddToCart();
+  const router = useRouter();
+  const path = usePathname();
+  const [asking, setAsking] = useState(false);
+  async function ask() {
+    if (!user) { router.push(`/auth/login?next=${encodeURIComponent(path)}`); return; }
+    setAsking(true);
+    const { data, error } = await getSupabase().rpc('chat_open', { p_offer: offer!.offer_id });
+    if (error) { setAsking(false); return toast.error(errorMessage(error)); }
+    router.push(`/account/chats/${data}`);
+  }
 
   useEffect(() => { setOfferIdx(Math.max(0, storeIdx)); setQty(1); }, [variantId, storeIdx]);
   useEffect(() => { if (user) getSupabase().rpc('track_event', { p_event: 'view', p_product: product.id }).then(() => {}); }, [user, product.id]);
@@ -89,6 +99,8 @@ export function BuyBox({ product, storeSlug }: { product: ProductDetail; storeSl
         ) : (
           <Button variant="outline" size="lg" className="w-full" onClick={notifyMe}><Bell className="h-5 w-5" /> أبلغني عند التوفر</Button>
         )}
+
+        <Button variant="soft" className="w-full" loading={asking} onClick={ask}><MessageCircle className="h-5 w-5" /> اسأل البائع</Button>
 
         <div className="grid grid-cols-2 gap-2 text-xs text-ink-soft">
           <span className="flex items-center gap-2 rounded-xl bg-slate-50 p-2.5"><Truck className="h-4 w-4 text-brand-500" /> يُحسب الشحن عند الدفع</span>
