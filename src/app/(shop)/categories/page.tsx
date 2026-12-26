@@ -22,7 +22,7 @@ export default async function CategoriesPage() {
           return (
             <div key={c.id} className="tile p-4 md:p-5">
               <Link href={`/c/${c.slug}`} className="group flex items-center gap-3">
-                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[20px]" style={{ background: a?.tint ?? `${c.color}1A` }}>
+                <span className="tint grid h-16 w-16 shrink-0 place-items-center rounded-[20px]" style={{ '--tint': a?.tint ?? `${c.color}1A` } as React.CSSProperties}>
                   {a ? <Art name={a.img} size={44} className="h-11 w-11 transition-transform group-hover:scale-110" /> : <DynamicIcon name={c.icon} className="h-7 w-7" />}
                 </span>
                 <span className="text-base font-semibold group-hover:text-brand-600">{c.name_ar}</span>

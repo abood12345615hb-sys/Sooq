@@ -14,6 +14,7 @@ import { StatusBadge } from '@/components/ui/badge';
 import { Modal, Skeleton } from '@/components/ui/misc';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/field';
+import { OrderReview } from '@/components/shop/order-review';
 
 type Item = { id: string; product_name: string; variant_name: string | null; image_url: string | null; qty: number; line_total: number; unit_price: number; product_id: string };
 type Sub = { id: string; sub_no: string; status: string; subtotal: number; shipping_fee: number; total: number; cancel_reason: string | null; delivered_at: string | null;
@@ -41,7 +42,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
     return { order, reviews: reviews ?? [], returns: returns ?? [] };
   }, [id]);
 
-  if (loading) return <Skeleton className="h-96" />;
+  if (loading && !data) return <Skeleton className="h-96" />;
   if (!data) return <p className="tile p-4 md:p-6">الطلب غير موجود</p>;
   const { order, reviews, returns } = data;
   const subs = (order.sub_orders as Sub[]).sort((a, b) => a.sub_no.localeCompare(b.sub_no));
@@ -78,6 +79,8 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
         {canCancel && <Button variant="danger" size="sm" onClick={() => setCancelOpen(true)}><XCircle className="h-4 w-4" /> إلغاء الطلب</Button>}
       </div>
 
+      {subs.some((s) => s.status === 'delivered') && <OrderReview orderId={order.id} onDone={reload} />}
+
       {awaiting && (
         <div className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
           <p className="flex items-center gap-2 font-bold text-amber-900"><Clock className="h-5 w-5" /> بانتظار تأكيد الدفع</p>
@@ -93,7 +96,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
         <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-l from-accent-500 to-accent-400 p-4 text-white shadow-glow-orange">
           <KeyRound className="h-6 w-6" />
           <div className="flex-1"><p className="text-sm font-semibold">رمز استلام الطرد — {order.fulfillment === 'pickup' ? 'أظهره في نقطة الاستلام' : 'أعطه للمندوب عند الاستلام فقط'}</p></div>
-          <span className="rounded-xl bg-white/20 px-4 py-2 text-2xl font-black tracking-[.3em]" dir="ltr">{orderCode}</span>
+          <span className="rounded-xl bg-snow/20 px-4 py-2 text-2xl font-black tracking-[.3em]" dir="ltr">{orderCode}</span>
         </div>
       )}
 
@@ -132,7 +135,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
                 <div className="mb-4 flex items-center gap-3 rounded-2xl bg-gradient-to-l from-accent-500 to-accent-400 p-4 text-white shadow-glow-orange">
                   <KeyRound className="h-6 w-6" />
                   <div className="flex-1"><p className="text-sm font-semibold">رمز التسليم — أعطه للمندوب عند الاستلام فقط</p></div>
-                  <span className="rounded-xl bg-white/20 px-4 py-2 text-2xl font-black tracking-[.3em]" dir="ltr">{s.delivery_codes.code}</span>
+                  <span className="rounded-xl bg-snow/20 px-4 py-2 text-2xl font-black tracking-[.3em]" dir="ltr">{s.delivery_codes.code}</span>
                 </div>
               )}
 
@@ -154,7 +157,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
                       <b className="text-sm">{formatPrice(it.line_total)}</b>
                       {itemStatus.get(it.id) === 'delivered' && (
                         <div className="flex w-full gap-2 sm:w-auto">
-                          <Button size="sm" variant="soft" onClick={() => setReview(it)}><Star className="h-4 w-4" /> {rv ? 'تعديل التقييم' : 'قيّم'}</Button>
+                          {rv && <Button size="sm" variant="soft" onClick={() => setReview(it)}><Star className="h-4 w-4" /> تعديل التقييم</Button>}
                           {!rt ? <Button size="sm" variant="outline" onClick={() => setRet(it)}><RotateCcw className="h-4 w-4" /> إرجاع</Button>
                             : <span className="self-center text-xs text-ink-muted">طلب إرجاع مُرسل</span>}
                         </div>

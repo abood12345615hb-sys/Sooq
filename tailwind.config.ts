@@ -1,22 +1,17 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
+import { backgrounds, darkVars, lightVars, lines, texts, themeColors, BLACK, TEAL_NIGHT } from './theme';
 
 export default {
+  darkMode: 'class',
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     container: { center: true, padding: '1rem', screens: { '2xl': '1280px' } },
     extend: {
-      colors: {
-        brand: {
-          // مشتقة من فيروزي الشعار المعتمد #079EA5
-          50: '#EAF8F8', 100: '#CDEFF0', 200: '#9EDFE1', 300: '#64CACE',
-          400: '#2DB3B9', 500: '#079EA5', 600: '#067F86', 700: '#08666C', 800: '#0B5257', 900: '#0D2B2C',
-        },
-        accent: { 50: '#FFF3EA', 100: '#FFE3CF', 400: '#FF9A4D', 500: '#FF7916', 600: '#E8650A' }, // برتقالي الشعار
-        ink: { DEFAULT: '#0D2B2C', soft: '#577172', muted: '#98AEAF' },
-        mist: '#F1F7F7',
-        line: '#E4EDED',
-        surface: '#F6FAFA',
-      },
+      colors: themeColors,
+      backgroundColor: backgrounds, gradientColorStops: backgrounds,
+      textColor: texts, placeholderColor: texts, fill: { ...texts, accent: themeColors.accent },
+      borderColor: lines, divideColor: lines, ringColor: lines,
       fontFamily: { sans: ['var(--font-readex)', 'system-ui', 'sans-serif'] },
       borderRadius: { card: '1.25rem' },
       boxShadow: {
@@ -52,5 +47,11 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addBase }) => addBase({
+      ':root': lightVars,
+      // الطباعة (الفواتير) تبقى فاتحة دائمًا
+      '@media screen': { ':root.dark': { ...darkVars(TEAL_NIGHT), 'color-scheme': 'dark' }, ':root.dark.black': darkVars(BLACK) },
+    })),
+  ],
 } satisfies Config;

@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <Logo height={50} />
         {/* لوحة مصغّرة للجوال */}
         <div className="relative mt-6 h-40 overflow-hidden rounded-[28px] bg-brand-500 lg:hidden">
-          <span className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10" />
+          <span className="absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-snow/10" />
           <Art name="shopping-bags" size={128} priority className="absolute left-1/2 top-1/2 w-28 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_16px_16px_rgba(0,40,40,.3)]" />
           <Art name="honey-pot" size={64} className="absolute right-6 top-5 w-14 -rotate-12" />
           <Art name="headphone" size={64} className="absolute left-6 top-6 w-14 rotate-12" />
@@ -20,8 +20,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </div>
 
       <div className="relative hidden overflow-hidden bg-brand-500 lg:block">
-        <span className="absolute left-1/2 top-[38%] h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10" />
-        <span className="absolute left-1/2 top-[38%] h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10" />
+        <span className="absolute left-1/2 top-[38%] h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-snow/10" />
+        <span className="absolute left-1/2 top-[38%] h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-snow/10" />
         <Art name="shopping-bags" size={256} priority className="absolute left-1/2 top-[38%] w-60 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_26px_26px_rgba(0,40,40,.35)]" />
         <Art name="honey-pot" size={160} className="absolute right-[12%] top-[12%] w-32 -rotate-12 drop-shadow-[0_18px_18px_rgba(0,40,40,.3)]" />
         <Art name="headphone" size={160} className="absolute left-[12%] top-[10%] w-32 rotate-12 drop-shadow-[0_18px_18px_rgba(0,40,40,.3)]" />

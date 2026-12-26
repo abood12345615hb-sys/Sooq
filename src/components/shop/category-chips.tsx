@@ -32,8 +32,8 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
         const a = CATEGORY_ART[c.slug];
         return (
           <Link key={c.id} href={`/c/${c.slug}`} className="group flex flex-col items-center gap-2 text-center">
-            <span className="grid aspect-square w-full max-w-[96px] place-items-center rounded-[22px] transition-transform duration-200 group-hover:-translate-y-1"
-              style={{ background: a?.tint ?? `${c.color}1A` }}>
+            <span className="tint grid aspect-square w-full max-w-[96px] place-items-center rounded-[22px] transition-transform duration-200 group-hover:-translate-y-1"
+              style={{ '--tint': a?.tint ?? `${c.color}1A` } as React.CSSProperties}>
               {a ? <Art name={a.img} size={64} className="h-[58%] w-[58%] drop-shadow-[0_8px_8px_rgba(13,43,44,.18)]" />
                 : <DynamicIcon name={c.icon} className="h-8 w-8" />}
             </span>

@@ -173,7 +173,7 @@ export default function BroadcastsAdmin() {
         <div className="space-y-3">
           <p className="text-sm font-semibold">معاينة على الجوال</p>
           <div className="rounded-[28px] bg-gradient-to-b from-slate-800 to-slate-900 p-4">
-            <div className="flex items-start gap-3 rounded-2xl bg-white/95 p-3 shadow-lg">
+            <div className="flex items-start gap-3 rounded-2xl bg-snow/95 text-[#0D2B2C] p-3 shadow-lg">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-500 text-white"><Megaphone className="h-4 w-4" /></span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between text-[11px] text-ink-muted"><span>سوقي</span><span>الآن</span></div>

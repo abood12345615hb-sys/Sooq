@@ -20,7 +20,7 @@ type Ov = { settings: Record<string, number | boolean>; stats: Record<string, nu
 const LOYALTY_FIELDS: [string, string][] = [
   ['point_value', 'قيمة النقطة (ر.ي)'], ['max_redeem_percent', 'أقصى نسبة خصم بالنقاط %'], ['min_redeem', 'أقل نقاط للاستبدال'],
   ['signup_points', 'نقاط التسجيل'], ['daily_points', 'نقاط الحضور اليومي'], ['streak_days', 'أيام السلسلة'], ['streak_bonus', 'مكافأة السلسلة'],
-  ['purchase_percent', 'نقاط الشراء % من القيمة'], ['review_points', 'نقاط التقييم'], ['referral_inviter', 'نقاط المُحيل'], ['referral_invitee', 'نقاط المدعو'],
+  ['purchase_percent', 'نقاط الشراء % من القيمة'], ['review_spend_per_point', 'كل كم ريال من سعر المنتج = نقطة تقييم'], ['delivery_review_points', 'نقاط تقييم التوصيل'], ['referral_inviter', 'نقاط المُحيل'], ['referral_invitee', 'نقاط المدعو'],
 ];
 
 type Kind = 'reward' | 'pack' | 'gift' | 'raffle' | 'campaign';
@@ -93,6 +93,13 @@ export default function LoyaltyAdmin() {
             <div className="grid gap-3 sm:grid-cols-3">
               {LOYALTY_FIELDS.map(([k, l]) => <Field key={k} label={l}><Input inputMode="decimal" value={String(cfg[k] ?? '')} onChange={(e) => setCfg({ ...cfg, [k]: Number(e.target.value.replace(/[^\d.]/g, '')) || 0 })} /></Field>)}
             </div>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!cfg.delivery_review_enabled} onChange={(e) => setCfg({ ...cfg, delivery_review_enabled: e.target.checked })} /> مكافأة تقييم التوصيل (تتحملها المنصة)</label>
+            <p className="rounded-xl bg-mist p-3 text-xs leading-6 text-ink-soft">
+              {Number(cfg.review_spend_per_point) > 0
+                ? `مثال: منتج سعره ${formatPrice(10000)} يمنح ${formatNumber(Math.floor(10000 / Number(cfg.review_spend_per_point)))} نقطة قيمتها ${formatPrice(Math.floor(10000 / Number(cfg.review_spend_per_point)) * Number(cfg.point_value))}، وتُخصم من متجر المنتج.`
+                : 'نقاط تقييم المنتجات متوقفة. اكتب 100 مثلًا لتصبح كل 100 ريال نقطة.'}
+              {' '}تُحسب من السعر قبل الخصومات وتُضاف بعد انتهاء مهلة الإرجاع. تغيير القيم يسري على التقييمات الجديدة فقط.
+            </p>
             <Button loading={busy} onClick={async () => { setBusy(true); try { await saveSetting(sb, 'public_loyalty', cfg); toast.success('تم الحفظ'); } catch (e) { toast.error(errorMessage(e)); } setBusy(false); }}>حفظ الإعدادات</Button>
           </div>
           <div className="card space-y-3 p-5">

@@ -45,7 +45,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-4 gap-2.5 lg:grid-cols-2 lg:gap-3">
             {SERVICES.map((s) => (
               <Link key={s.href} href={s.href} className="group flex flex-col items-center gap-1.5 text-center lg:flex-row lg:gap-3 lg:rounded-[22px] lg:border lg:border-line lg:bg-white lg:p-3 lg:text-right lg:transition lg:hover:border-brand-200">
-                <span className="grid aspect-square w-full max-w-[76px] place-items-center rounded-[20px] lg:h-14 lg:w-14 lg:rounded-2xl" style={{ background: s.tint }}>
+                <span className="tint grid aspect-square w-full max-w-[76px] place-items-center rounded-[20px] lg:h-14 lg:w-14 lg:rounded-2xl" style={{ '--tint': s.tint } as React.CSSProperties}>
                   <Art name={s.img} size={48} className="h-[60%] w-[60%] transition-transform group-hover:scale-110" />
                 </span>
                 <span className="text-xs font-medium lg:text-sm">{s.label}<span className="hidden text-[11px] font-normal text-ink-muted lg:block">{s.hint}</span></span>

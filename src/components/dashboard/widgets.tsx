@@ -76,7 +76,7 @@ export function Tabs({ tabs, value, onChange }: { tabs: { v: string; l: string; 
       {tabs.map((t) => (
         <button key={t.v} onClick={() => onChange(t.v)}
           className={cn('flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition', value === t.v ? 'bg-ink text-white' : 'bg-white text-ink-soft ring-1 ring-slate-200 hover:ring-brand-300')}>
-          {t.l}{t.n !== undefined && <span className={cn('rounded-full px-1.5 text-[10px]', value === t.v ? 'bg-white/20' : 'bg-slate-100')}>{t.n}</span>}
+          {t.l}{t.n !== undefined && <span className={cn('rounded-full px-1.5 text-[10px]', value === t.v ? 'bg-snow/20' : 'bg-slate-100')}>{t.n}</span>}
         </button>
       ))}
     </div>

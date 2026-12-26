@@ -154,11 +154,11 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
     <div className="fixed left-0 top-0 z-[70] flex h-[100dvh] w-full items-center justify-center overscroll-none bg-black" role="dialog" aria-modal="true" aria-label={`حالات ${group.store.name}`}>
       {/* أزرار الانتقال بين المتاجر على الشاشات الكبيرة */}
       <button onClick={prevGroup} disabled={gi === 0} aria-label="المتجر السابق"
-        className="absolute right-6 top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-0 md:grid">
+        className="absolute right-6 top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-snow/10 text-white transition hover:bg-snow/20 disabled:opacity-0 md:grid">
         <ChevronRight className="h-6 w-6" />
       </button>
       <button onClick={nextGroup} aria-label="المتجر التالي"
-        className="absolute left-6 top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 md:grid">
+        className="absolute left-6 top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-snow/10 text-white transition hover:bg-snow/20 md:grid">
         <ChevronLeft className="h-6 w-6" />
       </button>
 
@@ -177,7 +177,7 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
             <img key={story.id} src={story.media_url} alt={story.caption ?? group.store.name}
               className="absolute inset-0 h-full w-full object-cover" onLoad={() => setLoaded(true)} onError={() => setLoaded(true)} draggable={false} />
           )}
-          {!loaded && <div className="absolute inset-0 grid place-items-center"><span className="h-10 w-10 animate-spin rounded-full border-[3px] border-white/20 border-t-white" /></div>}
+          {!loaded && <div className="absolute inset-0 grid place-items-center"><span className="h-10 w-10 animate-spin rounded-full border-[3px] border-snow/20 border-t-snow" /></div>}
 
           {/* منطقة اللمس */}
           <div className="absolute inset-0 z-10 select-none" style={{ touchAction: 'none' }} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
@@ -188,8 +188,8 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-black/60 to-transparent px-3 pb-10 pt-[max(env(safe-area-inset-top),12px)]">
             <div className="flex gap-1" dir="rtl">
               {group.stories.map((s, i) => (
-                <span key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/30">
-                  <span className="block h-full rounded-full bg-white"
+                <span key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-snow/30">
+                  <span className="block h-full rounded-full bg-snow"
                     style={{ width: `${i < si ? 100 : i === si ? progress * 100 : 0}%` }} />
                 </span>
               ))}
@@ -204,14 +204,14 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
               </Link>
               <span className="mr-auto flex items-center gap-1">
                 {story.media_type === 'video' && (
-                  <button onClick={() => setMuted((m) => !m)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/15" aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
+                  <button onClick={() => setMuted((m) => !m)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-snow/15" aria-label={muted ? 'تشغيل الصوت' : 'كتم الصوت'}>
                     {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                   </button>
                 )}
-                <button onClick={() => setPaused((p) => !p)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/15" aria-label={paused ? 'متابعة' : 'إيقاف مؤقت'}>
+                <button onClick={() => setPaused((p) => !p)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-snow/15" aria-label={paused ? 'متابعة' : 'إيقاف مؤقت'}>
                   {paused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
                 </button>
-                <button onClick={close} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/15" aria-label="إغلاق">
+                <button onClick={close} className="grid h-9 w-9 place-items-center rounded-full hover:bg-snow/15" aria-label="إغلاق">
                   <X className="h-6 w-6" />
                 </button>
               </span>
@@ -222,7 +222,7 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-4 pb-[max(env(safe-area-inset-bottom),18px)] pt-16 text-white">
             {story.caption && <p className="mb-4 text-[15px] font-medium leading-7 [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">{story.caption}</p>}
             <Link href={cta.href} onClick={() => { pushed.current = false; }}
-              className="pointer-events-auto flex h-12 items-center justify-center gap-2 rounded-2xl bg-white text-sm font-semibold text-ink transition active:scale-[.98]">
+              className="pointer-events-auto flex h-12 items-center justify-center gap-2 rounded-2xl bg-snow text-sm font-semibold text-[#0D2B2C] transition active:scale-[.98]">
               {cta.icon}{cta.label}
             </Link>
           </div>

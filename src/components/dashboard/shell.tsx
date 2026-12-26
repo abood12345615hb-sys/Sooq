@@ -18,7 +18,7 @@ export function DashboardShell({ title, nav, children, header, accent = 'from-br
     <div className={cn('flex h-full flex-col bg-gradient-to-b p-4 text-white', accent)}>
       <Link href="/" className="mb-6 flex items-center gap-3 px-2">
         <LogoImage height={40} light />
-        <span className="border-r border-white/20 pr-3 text-xs font-medium text-white/70">{title}</span>
+        <span className="border-r border-snow/20 pr-3 text-xs font-medium text-white/70">{title}</span>
       </Link>
       <nav className="flex-1 space-y-1 overflow-y-auto">
         {nav.map(({ href, label, icon: Icon, badge }) => {
@@ -26,7 +26,7 @@ export function DashboardShell({ title, nav, children, header, accent = 'from-br
           return (
             <Link key={href} href={href} onClick={() => setOpen(false)}
               className={cn('group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-                active ? 'bg-white text-brand-800 shadow-lift' : 'text-white/75 hover:bg-white/10 hover:text-white')}>
+                active ? 'bg-snow text-[#0B5257] shadow-lift' : 'text-white/75 hover:bg-snow/10 hover:text-white')}>
               <Icon className={cn('h-[18px] w-[18px] transition-transform group-hover:scale-110', active && 'text-brand-600')} />
               {label}
               {!!badge && <span className="mr-auto rounded-full bg-accent-500 px-2 py-0.5 text-[10px] font-bold text-white">{badge}</span>}
@@ -34,7 +34,7 @@ export function DashboardShell({ title, nav, children, header, accent = 'from-br
           );
         })}
       </nav>
-      <Link href="/" className="mt-4 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-white/70 hover:bg-white/10"><ArrowRight className="h-4 w-4" /> العودة للمتجر</Link>
+      <Link href="/" className="mt-4 flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-white/70 hover:bg-snow/10"><ArrowRight className="h-4 w-4" /> العودة للمتجر</Link>
     </div>
   );
   return (
@@ -53,7 +53,7 @@ export function DashboardShell({ title, nav, children, header, accent = 'from-br
         </header>
         <main className="p-4 md:p-8">{children}</main>
       </div>
-      {open && <button className="fixed left-4 top-4 z-50 rounded-full bg-white p-2 lg:hidden" onClick={() => setOpen(false)} aria-label="إغلاق"><X className="h-5 w-5" /></button>}
+      {open && <button className="fixed left-4 top-4 z-50 rounded-full bg-snow p-2 text-[#0D2B2C] lg:hidden" onClick={() => setOpen(false)} aria-label="إغلاق"><X className="h-5 w-5" /></button>}
     </div>
   );
 }

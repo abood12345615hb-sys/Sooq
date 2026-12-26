@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/misc';
 
-const KEYS = ['public_payment_methods', 'public_whatsapp_number', 'public_support_phone', 'payment_window_minutes', 'cod_max_amount', 'public_hub_enabled',
+const KEYS = ['public_payment_methods', 'public_whatsapp_number', 'public_support_phone', 'payment_window_minutes', 'cod_max_amount', 'public_cod_governorates', 'public_hub_enabled',
   'public_pickup_enabled', 'public_pickup_fee', 'hub_allow_partial', 'batch_cycle_minutes', 'merchant_sla_hours', 'settlement_hold_days', 'admin_mfa_required'];
 const NUMS: [string, string, string][] = [
   ['payment_window_minutes', 'مهلة الدفع المسبق (دقائق)', 'يُلغى الطلب غير المدفوع تلقائيًا بعدها ويُعاد المخزون'],
@@ -29,6 +29,7 @@ export function PlatformSettings() {
   const sb = getSupabase();
   const { data, loading, reload } = useQuery(() => loadSettings(sb, KEYS));
   const [v, setV] = useState<Record<string, unknown> | null>(null);
+  const govs = useQuery(async () => ((await sb.from('governorates').select('id,name_ar').order('sort')).data ?? []) as { id: number; name_ar: string }[]);
   const [busy, setBusy] = useState<string | null>(null);
   useEffect(() => { if (data && !v) setV(data); }, [data, v]);
 
@@ -43,6 +44,7 @@ export function PlatformSettings() {
   }
   if (loading || !v) return <Skeleton className="h-64" />;
   const methods = (v.public_payment_methods as PaymentMethod[]) ?? [];
+  const codGovs = Array.isArray(v.public_cod_governorates) ? (v.public_cod_governorates as number[]) : null; // null = كل المحافظات
   const setM = (i: number, patch: Partial<PaymentMethod>) => setV({ ...v, public_payment_methods: methods.map((m, j) => (j === i ? { ...m, ...patch } : m)) });
   const bool = (k: string, l: string, hint?: string) => (
     <label className="flex items-start gap-2 rounded-xl bg-mist p-3 text-sm"><input type="checkbox" className="mt-1" checked={v[k] === true} onChange={(e) => setV({ ...v, [k]: e.target.checked })} />
@@ -67,9 +69,26 @@ export function PlatformSettings() {
             </div>
           ))}
         </div>
+        <div className="rounded-xl bg-mist p-3">
+          <p className="text-sm font-bold">المحافظات المتاح فيها الدفع عند الاستلام</p>
+          <p className="mb-2 text-xs text-ink-muted">يُحدَّد من عنوان العميل، ولا يُقبل خارجها. الحد الأعلى للمبلغ (شامل التوصيل) في إعدادات التشغيل أدناه.</p>
+          <div className="flex flex-wrap gap-2">
+            {govs.data?.map((g) => {
+              const on = !codGovs || codGovs.includes(g.id);
+              return (
+                <label key={g.id} className="flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs ring-1 ring-slate-200">
+                  <input type="checkbox" checked={on} onChange={(e) => {
+                    const cur = codGovs ?? govs.data!.map((x) => x.id);
+                    setV({ ...v, public_cod_governorates: e.target.checked ? [...cur, g.id] : cur.filter((x) => x !== g.id) });
+                  }} /> {g.name_ar}
+                </label>
+              );
+            })}
+          </div>
+        </div>
         <Button loading={busy === 'pay'} onClick={() => {
           if (!methods.some((m) => m.enabled)) return toast.error('فعّل طريقة دفع واحدة على الأقل');
-          save(['public_payment_methods', 'public_whatsapp_number', 'public_support_phone', 'payment_window_minutes', 'cod_max_amount'], 'pay');
+          save(['public_payment_methods', 'public_whatsapp_number', 'public_support_phone', 'payment_window_minutes', 'cod_max_amount', 'public_cod_governorates'], 'pay');
         }}>حفظ إعدادات الدفع</Button>
       </section>
 

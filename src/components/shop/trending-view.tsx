@@ -55,9 +55,9 @@ export function TrendingView({ initial }: { initial: TrendingData }) {
         <p className="flex items-center gap-2 text-sm font-semibold text-white/85"><TrendingUp className="h-4 w-4" /> يتحدّث عنه الجميع</p>
         <h1 className="mt-1 text-3xl font-extrabold md:text-4xl">الترندات 🔥</h1>
         <p className="mt-1 max-w-md text-sm text-white/85">المنتجات الأكثر مشاهدة وإضافة للسلة وشراءً على سوقي، تتحدث تلقائيًا كل بضع دقائق.</p>
-        <div className="mt-5 flex w-fit gap-1 rounded-2xl bg-white/15 p-1">
+        <div className="mt-5 flex w-fit gap-1 rounded-2xl bg-snow/15 p-1">
           {PERIODS.map((p) => (
-            <button key={p.d} onClick={() => pick({ d: p.d })} aria-pressed={days === p.d} className={cn('rounded-xl px-4 py-2 text-sm font-semibold transition', days === p.d ? 'bg-white text-accent-600' : 'text-white hover:bg-white/10')}>{p.l}</button>
+            <button key={p.d} onClick={() => pick({ d: p.d })} aria-pressed={days === p.d} className={cn('rounded-xl px-4 py-2 text-sm font-semibold transition', days === p.d ? 'bg-snow text-[#C24F00]' : 'text-white hover:bg-snow/10')}>{p.l}</button>
           ))}
         </div>
       </section>

@@ -63,7 +63,7 @@ export default function RewardsPage() {
             onClick={() => run('checkin', () => sb.rpc('daily_checkin'), (d: { points: number; bonus: number }) => `+${d.points + d.bonus} نقطة${d.bonus ? ' مع مكافأة الأيام المتتالية 🎉' : ''}`)}>
             <CalendarCheck className="h-4 w-4" /> {c.checkin.today ? 'سجّلت اليوم ✓' : `سجّل حضورك (+${c.settings.daily_points})`}
           </Button>
-          <span className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-sm"><Flame className="h-4 w-4 text-amber-300" /> {c.checkin.streak} يوم متتالي</span>
+          <span className="flex items-center gap-1 rounded-full bg-snow/15 px-3 py-1.5 text-sm"><Flame className="h-4 w-4 text-amber-300" /> {c.checkin.streak} يوم متتالي</span>
           <span className="text-xs text-white/70">كل {c.settings.streak_days} أيام متتالية = +{c.settings.streak_bonus} نقطة</span>
         </div>
       </div>

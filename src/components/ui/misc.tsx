@@ -82,7 +82,7 @@ export function IconTile({ children, color = '#0EA5A8', className }: { children:
         boxShadow: `0 8px 20px -6px ${color}99, inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.12)`,
       }}
     >
-      <span className="pointer-events-none absolute inset-x-1.5 top-1 h-1/3 rounded-xl bg-white/25 blur-[2px]" />
+      <span className="pointer-events-none absolute inset-x-1.5 top-1 h-1/3 rounded-xl bg-snow/25 blur-[2px]" />
       {children}
     </span>
   );

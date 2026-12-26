@@ -10,7 +10,7 @@ const DEFAULTS: PublicSettings = {
   payment_methods: [{ key: 'cod', label: 'الدفع عند الاستلام', enabled: true }],
   whatsapp_number: '', hub_enabled: false, pickup_enabled: false, pickup_fee: 0, return_days: 7, support_phone: '', currency: 'YER',
   loyalty: { enabled: false, point_value: 1, max_redeem_percent: 30, min_redeem: 100, daily_points: 5, streak_days: 7, streak_bonus: 50,
-             purchase_percent: 2, review_points: 20, referral_inviter: 200, referral_invitee: 100, signup_points: 100 },
+             purchase_percent: 0, review_spend_per_point: 0, delivery_review_enabled: false, delivery_review_points: 0, referral_inviter: 200, referral_invitee: 100, signup_points: 100 },
 };
 
 type Firebase = { enabled: boolean; apiKey: string; authDomain: string; projectId: string; messagingSenderId: string; appId: string; vapidKey: string };

@@ -189,7 +189,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
   return (
     <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)}
       className={cn('relative h-6 w-11 shrink-0 rounded-full transition', on ? 'bg-brand-500' : 'bg-slate-300')}>
-      <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all', on ? 'right-0.5' : 'right-[22px]')} />
+      <span className={cn('absolute top-0.5 h-5 w-5 rounded-full bg-snow shadow transition-all', on ? 'right-0.5' : 'right-[22px]')} />
     </button>
   );
 }

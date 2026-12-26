@@ -95,7 +95,7 @@ export const AD_STATUS: Record<string, Meta> = {
   rejected: { label: 'مرفوض', tone: 'red' }, ended: { label: 'منتهي', tone: 'gray' }, cancelled: { label: 'ملغي', tone: 'gray' },
 };
 export const CHARGE_KIND: Record<string, string> = {
-  subscription: 'اشتراك', story: 'استوري', ad: 'إعلان', adjustment: 'تسوية', return_fee: 'رسوم إرجاع', penalty: 'غرامة',
+  subscription: 'اشتراك', story: 'استوري', ad: 'إعلان', adjustment: 'تسوية', return_fee: 'رسوم إرجاع', penalty: 'غرامة', review_points: 'مكافأة تقييم',
 };
 /** الخطوة التالية المتاحة للتاجر لكل حالة */
 export const MERCHANT_NEXT: Record<string, { to: string; label: string }[]> = {

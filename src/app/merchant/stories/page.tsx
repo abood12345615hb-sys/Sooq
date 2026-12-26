@@ -227,7 +227,7 @@ export default function MerchantStories() {
                     </>
                   ) : (
                     <button onClick={() => input.current?.click()} className="flex h-full w-full flex-col items-center justify-center gap-3 text-white/80 transition hover:text-white">
-                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/10"><ImagePlus className="h-7 w-7" /></span>
+                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-snow/10"><ImagePlus className="h-7 w-7" /></span>
                       <span className="text-sm font-medium">اختر صورة أو فيديو</span>
                       <span className="px-6 text-center text-[11px] leading-5 text-white/50">صورة حتى 5MB، أو فيديو MP4 حتى 30 ثانية و20MB. الأفضل بمقاس عمودي 9:16</span>
                     </button>

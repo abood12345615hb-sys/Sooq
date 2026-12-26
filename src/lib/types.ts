@@ -37,6 +37,8 @@ export type CartData = {
   coupon: { code: string; valid: boolean; message: string } | null;
   count: number; has_issues: boolean; free_shipping_min: number;
   mode?: 'direct' | 'hub' | 'branch' | 'pickup';
+  /** هل يتاح الدفع عند الاستلام لهذا العنوان والمبلغ، وسبب المنع */
+  cod?: { ok: boolean; reason: string | null };
   points?: { balance: number; max: number; used: number; discount: number; min: number; value: number };
 };
 
@@ -75,6 +77,6 @@ export type PublicSettings = {
   payment_methods: PaymentMethod[]; whatsapp_number: string; hub_enabled: boolean; pickup_enabled: boolean;
   pickup_fee: number; return_days: number; support_phone: string; currency: string;
   loyalty: { enabled: boolean; point_value: number; max_redeem_percent: number; min_redeem: number; daily_points: number;
-             streak_days: number; streak_bonus: number; purchase_percent: number; review_points: number;
+             streak_days: number; streak_bonus: number; purchase_percent: number; review_spend_per_point: number; delivery_review_enabled: boolean; delivery_review_points: number;
              referral_inviter: number; referral_invitee: number; signup_points: number };
 };

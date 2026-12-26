@@ -8,9 +8,9 @@ type Slide = { id: string; title: string; subtitle: string | null; link: string 
 
 /** ألوان البنرات ورسوماتها حسب «الثيم» المختار من لوحة المحتوى */
 const THEMES: Record<string, { bg: string; btn: string; imgs: [string, string, string] }> = {
-  orange: { bg: 'bg-accent-500', btn: 'text-accent-600', imgs: ['shopping-bags', 'wrapped-gift', 'label'] },
-  teal: { bg: 'bg-brand-500', btn: 'text-brand-700', imgs: ['shopping-bags', 'package', 'delivery-truck'] },
-  ink: { bg: 'bg-brand-900', btn: 'text-brand-900', imgs: ['honey-pot', 'hot-beverage', 'basket'] },
+  orange: { bg: 'bg-accent-500', btn: 'text-[#C24F00]', imgs: ['shopping-bags', 'wrapped-gift', 'label'] },
+  teal: { bg: 'bg-brand-500', btn: 'text-[#08666C]', imgs: ['shopping-bags', 'package', 'delivery-truck'] },
+  ink: { bg: 'bg-brand-900', btn: 'text-[#0D2B2C]', imgs: ['honey-pot', 'hot-beverage', 'basket'] },
   violet: { bg: 'bg-violet-600', btn: 'text-violet-700', imgs: ['wrapped-gift', 'money-bag', 'sparkles'] },
 };
 
@@ -38,14 +38,14 @@ export function PromoCarousel({ slides }: { slides: Slide[] }) {
             <h2 className="text-xl font-bold leading-snug sm:text-3xl md:text-[40px] md:leading-[1.25]">{s.title}</h2>
             {s.subtitle && <p className="mt-2 line-clamp-2 text-xs text-white/85 sm:text-sm md:mt-3 md:text-base">{s.subtitle}</p>}
             {s.link && (
-              <Link href={s.link} className={cn('mt-3 inline-flex h-9 w-fit items-center rounded-full bg-white px-4 text-xs font-semibold sm:mt-5 sm:h-11 sm:px-6 sm:text-sm', t.btn)}>
+              <Link href={s.link} className={cn('mt-3 inline-flex h-9 w-fit items-center rounded-full bg-snow px-4 text-xs font-semibold sm:mt-5 sm:h-11 sm:px-6 sm:text-sm', t.btn)}>
                 تسوّق الآن
               </Link>
             )}
           </div>
           {/* تكوين الرسومات */}
           <div className="pointer-events-none absolute inset-y-0 left-0 w-[46%]">
-            <span className="absolute left-[8%] top-1/2 aspect-square w-[78%] -translate-y-1/2 rounded-full bg-white/10" />
+            <span className="absolute left-[8%] top-1/2 aspect-square w-[78%] -translate-y-1/2 rounded-full bg-snow/10" />
             <Art name={t.imgs[0]} size={256} priority={i === 0}
               className="absolute left-[16%] top-[12%] w-[56%] -rotate-6 drop-shadow-[0_22px_22px_rgba(0,0,0,.28)]" />
             <Art name={t.imgs[1]} size={160}
@@ -58,7 +58,7 @@ export function PromoCarousel({ slides }: { slides: Slide[] }) {
         <div className="absolute bottom-4 right-5 z-20 flex gap-1.5 sm:right-8 md:bottom-6 md:right-12">
           {list.map((x, k) => (
             <button key={x.id} onClick={() => { setMoved(true); setI(k); }} aria-label={`البنر ${k + 1}`}
-              className={cn('h-1.5 rounded-full transition-all', k === i ? 'w-6 bg-white' : 'w-1.5 bg-white/50')} />
+              className={cn('h-1.5 rounded-full transition-all', k === i ? 'w-6 bg-snow' : 'w-1.5 bg-snow/50')} />
           ))}
         </div>
       )}

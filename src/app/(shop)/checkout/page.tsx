@@ -57,6 +57,14 @@ function Checkout() {
   // نطلب أقصى نقاط مسموحة؛ الخادم يحدد الحد الفعلي
   const cart = useQuery(() => fetchCart(sb, coupon, addressId, delivery, usePoints ? 1_000_000 : 0), [coupon, addressId, delivery, usePoints]);
 
+  // الدفع عند الاستلام غير المتاح للعنوان أو المبلغ: ننتقل تلقائيًا إلى أول طريقة أخرى (والخادم يعيد الفحص)
+  const codOff = cart.data?.cod?.ok === false ? cart.data.cod.reason : null;
+  useEffect(() => {
+    if (!codOff || payment !== 'cod') return;
+    const other = methods.find((m) => m.key !== 'cod');
+    if (other) setPayment(other.key);
+  }, [codOff, payment, methods]);
+
   async function submit() {
     if (!addressId) return toast.error('اختر عنوانًا (يُستخدم للتواصل وحساب الشحن)');
     if (delivery === 'pickup' && !pickupId) return toast.error('اختر نقطة الاستلام');
@@ -142,9 +150,9 @@ function Checkout() {
           <Step n={4} title="طريقة الدفع" icon={<Wallet />}>
             <div className="grid gap-3 sm:grid-cols-2">
               {methods.map((m) => (
-                <Choice key={m.key} active={payment === m.key} onClick={() => setPayment(m.key)}
+                <Choice key={m.key} active={payment === m.key} onClick={() => setPayment(m.key)} disabled={m.key === 'cod' && !!codOff}
                   icon={m.key === 'cod' ? <Banknote /> : <Wallet />} title={m.label}
-                  text={m.key === 'cod' ? 'ادفع نقدًا عند الاستلام' : 'حوّل المبلغ ثم أرسل الإشعار عبر واتساب'} />
+                  text={m.key === 'cod' && codOff ? codOff.split('،')[0] : m.key === 'cod' ? 'ادفع نقدًا عند الاستلام' : 'حوّل المبلغ ثم أرسل الإشعار عبر واتساب'} />
               ))}
             </div>
             {payment !== 'cod' && (
@@ -174,7 +182,7 @@ function Checkout() {
             {currency !== 'YER' && <p className="text-center text-xs text-ink-muted">≈ <Money value={c.totals.grand_total} /> · الدفع بالريال اليمني أو ما يعادله</p>}
             {c.has_issues && <p className="rounded-xl bg-red-50 p-3 text-xs text-red-700">بعض المنتجات غير متاحة. <Link href="/cart" className="font-bold underline">راجع السلة</Link></p>}
             <Button className="w-full" size="lg" variant="accent" loading={placing}
-              disabled={c.has_issues || !addressId || (!!coupon && !c.coupon?.valid) || (delivery === 'pickup' && !pickupId)} onClick={submit}>
+              disabled={c.has_issues || !addressId || (!!coupon && !c.coupon?.valid) || (delivery === 'pickup' && !pickupId) || (payment === 'cod' && !!codOff)} onClick={submit}>
               {payment === 'cod' ? 'تأكيد الطلب' : 'تأكيد والدفع عبر واتساب'} · {formatPrice(c.totals.grand_total)}
             </Button>
             <p className="text-center text-[11px] text-ink-muted">بالضغط على تأكيد الطلب فأنت توافق على <Link href="/terms" className="underline">شروط الاستخدام</Link> و<Link href="/returns-policy" className="underline">سياسة الإرجاع</Link>.</p>
@@ -189,9 +197,9 @@ function Checkout() {
   );
 }
 
-function Choice({ active, onClick, icon, title, text }: { active: boolean; onClick: () => void; icon: React.ReactNode; title: string; text: string }) {
+function Choice({ active, onClick, icon, title, text, disabled }: { disabled?: boolean; active: boolean; onClick: () => void; icon: React.ReactNode; title: string; text: string }) {
   return (
-    <button onClick={onClick} className={cn('relative flex items-start gap-3 rounded-2xl p-4 text-right ring-2 transition', active ? 'bg-brand-50 ring-brand-500' : 'bg-white ring-slate-200 hover:ring-brand-300')}>
+    <button onClick={onClick} disabled={disabled} className={cn('relative flex items-start gap-3 rounded-2xl p-4 text-right ring-2 transition disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-ink-muted disabled:hover:ring-slate-200', active ? 'bg-brand-50 ring-brand-500' : 'bg-white ring-slate-200 hover:ring-brand-300')}>
       <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl [&>svg]:h-5 [&>svg]:w-5', active ? 'bg-brand-500 text-white' : 'bg-slate-100 text-ink-soft')}>{icon}</span>
       <span className="min-w-0"><b className="block">{title}</b><span className="text-xs text-ink-soft">{text}</span></span>
       {active && <CheckCircle2 className="absolute left-3 top-3 h-5 w-5 text-brand-600" />}
