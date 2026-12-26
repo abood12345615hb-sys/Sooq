@@ -47,7 +47,7 @@ export type DirectoryStore = { id: string; name: string; slug: string; descripti
 export type StoreDirectoryData = { types: { id: number; slug: string; name: string }[]; stores: DirectoryStore[] };
 
 export type MyContext = {
-  profile: { id: string; full_name: string | null; phone: string | null; avatar_url: string | null; status: string; currency?: string; referral_code?: string };
+  profile: { id: string; full_name: string | null; phone: string | null; avatar_url: string | null; status: string; currency?: string; referral_code?: string; personalize?: boolean; marketing_ok?: boolean };
   roles: string[];
   stores: { id: string; name: string; slug: string; status: string; logo_url: string | null; role: string; permissions: string[] }[];
   mfa: { aal: string | null; enrolled: boolean; required?: boolean };
@@ -65,7 +65,8 @@ export type Address = {
 export type StoryItem = {
   id: string; media_url: string; media_type: 'image' | 'video'; caption: string | null;
   duration_ms: number; created_at: string; seen: boolean;
-  product: { slug: string; name: string } | null;
+  title?: string | null; cta?: 'auto' | 'store' | 'product' | 'cart'; text_pos?: 'top' | 'middle' | 'bottom';
+  product: { slug: string; name: string; offer_id?: string | null; price?: number | null; image?: string | null } | null;
 };
 export type StoryGroup = {
   store: { id: string; name: string; slug: string; logo_url: string | null };

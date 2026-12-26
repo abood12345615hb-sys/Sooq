@@ -73,7 +73,7 @@ export const SETTLEMENT_STATUS: Record<string, Meta> = {
   cancelled: { label: 'ملغاة', tone: 'red' },
 };
 export const ROLE_LABEL: Record<string, string> = {
-  super_admin: 'مدير عام', admin: 'مدير', operations: 'العمليات', finance: 'المالية', support: 'الدعم',
+  super_admin: 'مدير عام', admin: 'مدير', operations: 'العمليات', finance: 'المالية', support: 'الدعم', content: 'المحتوى والتسويق',
   courier: 'مندوب توصيل', hub: 'موظف مركز التجميع',
 };
 export const FULFILLMENT_LABEL: Record<string, string> = {
@@ -91,8 +91,11 @@ export const TICKET_STATUS: Record<string, Meta> = {
   resolved: { label: 'تم الحل', tone: 'green' }, closed: { label: 'مغلقة', tone: 'gray' },
 };
 export const AD_STATUS: Record<string, Meta> = {
-  requested: { label: 'قيد المراجعة', tone: 'orange' }, active: { label: 'نشط', tone: 'green' },
+  requested: { label: 'بانتظار الدفع', tone: 'orange' }, review: { label: 'بانتظار موافقة الإدارة', tone: 'blue' }, active: { label: 'نشط', tone: 'green' },
   rejected: { label: 'مرفوض', tone: 'red' }, ended: { label: 'منتهي', tone: 'gray' }, cancelled: { label: 'ملغي', tone: 'gray' },
+};
+export const REQUEST_STATUS: Record<string, Meta> = {
+  submitted: { label: 'قيد المراجعة', tone: 'orange' }, approved: { label: 'معتمد', tone: 'green' }, rejected: { label: 'مرفوض', tone: 'red' }, cancelled: { label: 'ملغي', tone: 'gray' },
 };
 export const CHARGE_KIND: Record<string, string> = {
   subscription: 'اشتراك', story: 'استوري', ad: 'إعلان', adjustment: 'تسوية', return_fee: 'رسوم إرجاع', penalty: 'غرامة', review_points: 'مكافأة تقييم',

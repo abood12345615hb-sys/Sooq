@@ -10,7 +10,7 @@ import { clearCache } from '@/lib/client-cache';
 type SessionValue = {
   user: User | null; ctx: MyContext; loading: boolean;
   refresh: () => Promise<void>;
-  isAdmin: boolean; isStaff: boolean; isMerchant: boolean; isCourier: boolean; isHub: boolean; isFinance: boolean;
+  isAdmin: boolean; isStaff: boolean; isMerchant: boolean; isCourier: boolean; isHub: boolean; isFinance: boolean; isContent: boolean;
 };
 const SessionContext = createContext<SessionValue | null>(null);
 
@@ -118,6 +118,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       isCourier: roles.includes('courier'),
       isHub: roles.some((r) => ['hub', 'operations', 'admin', 'super_admin'].includes(r)),
       isFinance: roles.some((r) => ['finance', 'admin', 'super_admin'].includes(r)),
+      isContent: roles.some((r) => ['content', 'admin', 'super_admin'].includes(r)),
       isMerchant: (ctx?.stores?.length ?? 0) > 0,
     };
   }, [user, ctx, loading, refresh]);

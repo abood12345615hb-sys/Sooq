@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { BarChart3, Boxes, Package, Settings, ShoppingCart, RotateCcw, TicketPercent, Users, Wallet, Clock, Store, CircleDashed, PackageOpen, TrendingUp as LineChartIcon, Megaphone, MessageCircleQuestion, MessagesSquare, Calculator } from 'lucide-react';
+import { BadgePercent, BarChart3, Boxes, Package, Settings, ShoppingCart, RotateCcw, TicketPercent, Users, Wallet, Clock, Store, CircleDashed, PackageOpen, TrendingUp as LineChartIcon, Megaphone, MessageCircleQuestion, MessagesSquare, Calculator } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { MerchantProvider, useMerchant } from '@/hooks/use-merchant';
 import { useSession } from '@/hooks/use-session';
@@ -23,6 +23,7 @@ const nav = [
   { href: '/merchant/chats', label: 'محادثات العملاء', icon: MessagesSquare },
   { href: '/merchant/questions', label: 'أسئلة العملاء', icon: MessageCircleQuestion },
   { href: '/merchant/erp', label: 'محلي — إدارة المحل', icon: Calculator },
+  { href: '/merchant/subscription', label: 'الاشتراك والعمولة', icon: BadgePercent },
   { href: '/merchant/finance', label: 'المالية وكشف الحساب', icon: Wallet },
   { href: '/merchant/team', label: 'الفريق', icon: Users },
   { href: '/merchant/settings', label: 'ملف المتجر', icon: Settings },

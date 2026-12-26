@@ -15,3 +15,6 @@ export function timeAgo(d: string | Date) {
   if (s < 86400) return `منذ ${Math.floor(s / 3600)} س`;
   return `منذ ${Math.floor(s / 86400)} يوم`;
 }
+
+/** 7 أيام، 30 يومًا */
+export const formatDays = (n: number) => `${formatNumber(n)} ${n >= 3 && n <= 10 ? 'أيام' : 'يومًا'}`;

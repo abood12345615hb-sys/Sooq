@@ -8,6 +8,7 @@ import { getSupabase } from '@/lib/supabase/client';
 import { fetchCart, placeOrder } from '@/lib/api/cart';
 import { useQuery } from '@/hooks/use-query';
 import { usePublicSettings, useCurrencyStore, Money } from '@/hooks/use-settings';
+import { creditCampaign } from '@/lib/campaign';
 import { clearCache } from '@/lib/client-cache';
 import { useCartStore } from '@/stores/cart-store';
 import type { Address } from '@/lib/types';
@@ -76,6 +77,7 @@ function Checkout() {
       });
       setCart({ count: 0, total: 0 });
       clearCache('orders');
+      creditCampaign(sb, r.order_id);
       // زر واتساب يظهر في صفحة النتيجة (فتح النوافذ تلقائيًا تحجبه المتصفحات بعد عملية غير متزامنة)
       router.replace(`/checkout/result/${r.order_id}${payment !== 'cod' ? '?pay=1' : ''}`);
     } catch (e) {

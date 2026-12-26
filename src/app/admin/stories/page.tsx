@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Textarea } from '@/components/ui/field';
 import { Modal, Skeleton } from '@/components/ui/misc';
+import { GrowthSettings } from '@/components/dashboard/growth-settings';
 import { StoryAvatar } from '@/components/stories/story-avatar';
 
 type Row = {
@@ -71,6 +72,7 @@ export default function AdminStories() {
   return (
     <div>
       <PageHeader title="اشتراكات الاستوري" subtitle="فعّل خاصية الحالات لكل متجر لمدة شهر تبدأ من لحظة التفعيل. التفعيل لمتجر مشترك يمدّد اشتراكه من تاريخ انتهائه." />
+      <GrowthSettings only="story" />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <StatCard label="متاجر مشتركة الآن" value={formatNumber(activeCount)} icon={<CircleDashed />} />
         <StatCard label="حالات منشورة حاليًا" value={formatNumber(liveCount)} icon={<PlayCircle />} color="#FF7916" index={1} />

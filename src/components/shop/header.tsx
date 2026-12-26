@@ -21,7 +21,7 @@ export function Header() {
   const showSearch = SEARCH_ON.some((r) => r.test(path));
   const count = useCartStore((s) => s.count);
   const pulse = useCartStore((s) => s.pulse);
-  const { user, ctx, isAdmin, isStaff, isMerchant, isCourier, isHub } = useSession();
+  const { user, ctx, isAdmin, isStaff, isMerchant, isCourier, isHub, isContent } = useSession();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   const router = useRouter();
@@ -97,7 +97,7 @@ export function Header() {
                     {isHub && <MenuLink href="/hub" icon={<Boxes />} onClick={() => setMenu(false)}>مركز التجميع</MenuLink>}
                     {isMerchant && <MenuLink href="/merchant" icon={<Store />} onClick={() => setMenu(false)}>لوحة التاجر</MenuLink>}
                     {!isMerchant && <MenuLink href="/sell" icon={<Store />} onClick={() => setMenu(false)}>افتح متجرك على سوقي</MenuLink>}
-                    {(isAdmin || isStaff) && <MenuLink href="/admin" icon={isAdmin ? <ShieldCheck /> : <LayoutDashboard />} onClick={() => setMenu(false)}>لوحة الإدارة</MenuLink>}
+                    {(isAdmin || isStaff || isContent) && <MenuLink href={isStaff ? '/admin' : '/admin/content'} icon={isAdmin ? <ShieldCheck /> : <LayoutDashboard />} onClick={() => setMenu(false)}>لوحة الإدارة</MenuLink>}
                     <button onClick={signOut} className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm text-red-600 hover:bg-red-50">
                       <LogOut className="h-4 w-4" /> تسجيل الخروج
                     </button>

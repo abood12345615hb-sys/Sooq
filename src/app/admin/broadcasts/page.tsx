@@ -4,21 +4,27 @@ import { Megaphone, Search, Send, Store, User, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
+import { useSession } from '@/hooks/use-session';
+import { GrowthSettings } from '@/components/dashboard/growth-settings';
 import { formatDate } from '@/lib/format';
 import { errorMessage, cn } from '@/lib/utils';
 import { PageHeader } from '@/components/dashboard/shell';
 import { Table, Td } from '@/components/dashboard/widgets';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Field, Input, Textarea } from '@/components/ui/field';
+import { Field, Input, Select, Textarea } from '@/components/ui/field';
 
-type Audience = 'all' | 'customers' | 'merchants' | 'user' | 'store';
+type Audience = 'all' | 'customers' | 'merchants' | 'user' | 'store' | 'interest' | 'buyers' | 'inactive' | 'governorate';
 type Hit = { id: string; name: string; sub: string | null; is_merchant?: boolean; members?: number };
-type Row = { id: number; audience: Audience; title: string; body: string | null; link: string | null; recipients: number; created_at: string };
+type Row = { id: number; audience: Audience; title: string; body: string | null; link: string | null; recipients: number; skipped: number; created_at: string };
 
 const AUD: { v: Audience; l: string; hint: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { v: 'all', l: 'الجميع', hint: 'كل العملاء والتجار', icon: Megaphone },
   { v: 'customers', l: 'العملاء', hint: 'كل من ليس تاجرًا', icon: Users },
+  { v: 'interest', l: 'مهتمون بقسم', hint: 'شاهدوا منتجاته مؤخرًا', icon: Users },
+  { v: 'buyers', l: 'مشترون', hint: 'طلبوا خلال 90 يومًا', icon: Users },
+  { v: 'inactive', l: 'غير نشطين', hint: 'بلا طلب منذ 60 يومًا', icon: Users },
+  { v: 'governorate', l: 'محافظة', hint: 'حسب عنوان العميل', icon: Users },
   { v: 'merchants', l: 'التجار', hint: 'فرق المتاجر النشطة', icon: Store },
   { v: 'user', l: 'مستخدم واحد', hint: 'عميل أو تاجر محدد', icon: User },
   { v: 'store', l: 'متجر واحد', hint: 'كل فريق متجر محدد', icon: Store },
@@ -41,9 +47,14 @@ export default function BroadcastsAdmin() {
   const [count, setCount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const single = aud === 'user' || aud === 'store';
+  const { isAdmin } = useSession();
+  const [param, setParam] = useState(''); const [service, setService] = useState(false);
+  const needs = aud === 'interest' || aud === 'governorate';
+  const opts = useQuery(async () => aud === 'interest' ? ((await sb.from('categories').select('slug,name_ar').eq('is_active', true).order('sort')).data ?? []).map((c: { slug: string; name_ar: string }) => ({ v: c.slug, l: c.name_ar }))
+    : aud === 'governorate' ? ((await sb.from('governorates').select('id,name_ar').order('sort')).data ?? []).map((g: { id: number; name_ar: string }) => ({ v: String(g.id), l: g.name_ar })) : [], [aud]);
 
   const { data: history, reload } = useQuery(async () => {
-    const { data, error } = await sb.from('broadcasts').select('id,audience,title,body,link,recipients,created_at').order('created_at', { ascending: false }).limit(30);
+    const { data, error } = await sb.from('broadcasts').select('id,audience,title,body,link,recipients,skipped,created_at').order('created_at', { ascending: false }).limit(30);
     if (error) throw error;
     return data as Row[];
   });
@@ -51,12 +62,12 @@ export default function BroadcastsAdmin() {
   // عدد المستلمين المتوقع
   useEffect(() => {
     setCount(null);
-    if (single && !target) return;
+    if ((single && !target) || (needs && !param)) return;
     let off = false;
-    sb.rpc('admin_broadcast_count', { p_audience: aud, p_user: aud === 'user' ? target?.id : null, p_store: aud === 'store' ? target?.id : null })
+    sb.rpc('admin_broadcast_count', { p_audience: aud, p_user: aud === 'user' ? target?.id : null, p_store: aud === 'store' ? target?.id : null, p_param: needs ? param : null })
       .then(({ data }) => { if (!off) setCount(typeof data === 'number' ? data : null); });
     return () => { off = true; };
-  }, [aud, target, single, sb]);
+  }, [aud, target, single, sb, needs, param]);
 
   // البحث عن مستخدم/متجر
   useEffect(() => {
@@ -68,7 +79,7 @@ export default function BroadcastsAdmin() {
     return () => clearTimeout(t);
   }, [q, aud, single, target, sb]);
 
-  function pickAudience(v: Audience) { setAud(v); setTarget(null); setQ(''); setHits([]); }
+  function pickAudience(v: Audience) { setAud(v); setParam(''); setTarget(null); setQ(''); setHits([]); }
 
   async function send() {
     if (title.trim().length < 2) return toast.error('اكتب عنوانًا للإشعار');
@@ -80,10 +91,11 @@ export default function BroadcastsAdmin() {
     try {
       const { data, error } = await sb.rpc('admin_broadcast', {
         p_audience: aud, p_title: title.trim(), p_body: body.trim() || null, p_link: link.trim() || null,
-        p_user: aud === 'user' ? target?.id : null, p_store: aud === 'store' ? target?.id : null,
+        p_user: aud === 'user' ? target?.id : null, p_store: aud === 'store' ? target?.id : null, p_param: needs ? param : null, p_service: service && !single,
       });
       if (error) throw error;
-      toast.success(`تم الإرسال إلى ${(data as { recipients: number }).recipients} مستلم ✅`);
+      const r = data as { recipients: number; skipped: number };
+      toast.success(`وصل إلى ${r.recipients} مستلم${r.skipped ? `، وتخطّى ${r.skipped} أوقفوا العروض أو بلغوا الحد` : ''}`);
       setTitle(''); setBody(''); setLink(''); reload();
     } catch (e) { toast.error(errorMessage(e)); }
     setBusy(false);
@@ -93,12 +105,13 @@ export default function BroadcastsAdmin() {
     <div className="space-y-6">
       <PageHeader title="الإشعارات الجماعية" subtitle="أرسل إشعارًا للعملاء أو التجار أو لمستخدم ومتجر محدد. يصل داخل المنصة، وعلى الجهاز لمن فعّل الإشعارات." />
 
+      {isAdmin && <GrowthSettings only="marketing" />}
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="card space-y-5 p-5">
           <div>
             <p className="mb-2 text-sm font-semibold">المستلمون</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-              {AUD.map((a) => (
+              {AUD.filter((a) => isAdmin || !['user', 'store'].includes(a.v)).map((a) => (
                 <button key={a.v} onClick={() => pickAudience(a.v)}
                   className={cn('rounded-2xl p-3 text-right ring-1 transition', aud === a.v ? 'bg-brand-50 ring-2 ring-brand-500' : 'ring-slate-200 hover:bg-slate-50')}>
                   <a.icon className={cn('h-5 w-5', aud === a.v ? 'text-brand-600' : 'text-ink-muted')} />
@@ -109,6 +122,8 @@ export default function BroadcastsAdmin() {
             </div>
           </div>
 
+          {needs && <Select aria-label="الشريحة" value={param} onChange={(e) => setParam(e.target.value)}><option value="">{aud === 'interest' ? 'اختر القسم' : 'اختر المحافظة'}</option>{opts.data?.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</Select>}
+          {isAdmin && !single && aud !== 'merchants' && <label className="flex items-start gap-2 rounded-xl bg-mist p-3 text-sm"><input type="checkbox" className="mt-1" checked={service} onChange={(e) => setService(e.target.checked)} /><span><b>إشعار خدمة</b><span className="block text-xs text-ink-muted">يتجاوز حدود العروض ومن أوقفها. للأمور الضرورية فقط مثل توقف الخدمة أو تغيير الشروط.</span></span></label>}
           {single && (
             <div className="relative">
               {target ? (
@@ -164,7 +179,7 @@ export default function BroadcastsAdmin() {
           </Field>
 
           <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-            <Button onClick={send} loading={busy} disabled={single && !target}><Send className="h-4 w-4" /> إرسال الإشعار</Button>
+            <Button onClick={send} loading={busy} disabled={(single && !target) || (needs && !param)}><Send className="h-4 w-4" /> إرسال الإشعار</Button>
             <span className="text-sm text-ink-muted">{count === null ? (single && !target ? 'اختر المستلم' : '…') : `سيصل إلى ${count} مستلم`}</span>
           </div>
         </div>

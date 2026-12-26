@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Pause, Play, ShoppingBag, Store, Volume2, VolumeX, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, ShoppingBag, ShoppingCart, Store, Volume2, VolumeX, X } from 'lucide-react';
 import type { StoryGroup } from '@/lib/types';
+import { useAddToCart } from '@/hooks/use-add-to-cart';
 import { timeAgo } from '@/lib/format';
 import { StoryAvatar } from './story-avatar';
 
@@ -31,6 +32,7 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
   const [progress, setProgress] = useState(0);
   const [mounted, setMounted] = useState(false);
 
+  const { add, busy } = useAddToCart();
   const group = groups[gi];
   const story = group?.stories[si];
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -146,7 +148,10 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
 
   if (!mounted || !group || !story) return null;
 
-  const cta = story.product
+  const kind = story.cta ?? 'auto';
+  const buy = kind === 'cart' ? story.product?.offer_id : null;
+  const pos = story.text_pos ?? 'bottom';
+  const cta = story.product && kind !== 'store'
     ? { href: `/p/${story.product.slug}`, label: 'تسوّق المنتج', icon: <ShoppingBag className="h-4 w-4" /> }
     : { href: `/s/${group.store.slug}`, label: 'زيارة المتجر', icon: <Store className="h-4 w-4" /> };
 
@@ -218,9 +223,17 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
             </div>
           </div>
 
+          {pos !== 'bottom' && <div className={`pointer-events-none absolute inset-x-0 z-20 px-5 text-center text-white ${pos === 'top' ? 'top-28' : 'top-1/2 -translate-y-1/2'}`}><StoryText story={story} className="rounded-2xl bg-black/40 p-4" /></div>}
+
           {/* النص وزر الإجراء */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-4 pb-[max(env(safe-area-inset-bottom),18px)] pt-16 text-white">
-            {story.caption && <p className="mb-4 text-[15px] font-medium leading-7 [text-shadow:0_1px_8px_rgba(0,0,0,.5)]">{story.caption}</p>}
+            {pos === 'bottom' && <StoryText story={story} className="mb-4" />}
+            {buy && (
+              <button type="button" disabled={busy} onClick={() => { setPaused(true); add({ offer_id: buy, name: story.product!.name, slug: story.product!.slug, price: Number(story.product!.price ?? 0), image: story.product!.image ?? null, qty: 1 }).finally(() => setPaused(false)); }}
+                className="pointer-events-auto mb-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent-500 text-sm font-semibold text-white transition active:scale-[.98] disabled:opacity-60">
+                <ShoppingCart className="h-4 w-4" />أضف إلى السلة
+              </button>
+            )}
             <Link href={cta.href} onClick={() => { pushed.current = false; }}
               className="pointer-events-auto flex h-12 items-center justify-center gap-2 rounded-2xl bg-snow text-sm font-semibold text-[#0D2B2C] transition active:scale-[.98]">
               {cta.icon}{cta.label}
@@ -229,6 +242,16 @@ export function StoryViewer({ groups, startGroup, onClose, onSeen }: Props) {
       </div>
     </div>,
     document.body,
+  );
+}
+
+function StoryText({ story, className }: { story: StoryGroup['stories'][number]; className: string }) {
+  if (!story.title && !story.caption) return null;
+  return (
+    <div className={`${className} [text-shadow:0_1px_8px_rgba(0,0,0,.5)]`}>
+      {story.title && <p className="text-xl font-bold leading-8">{story.title}</p>}
+      {story.caption && <p className="text-[15px] font-medium leading-7">{story.caption}</p>}
+    </div>
   );
 }
 

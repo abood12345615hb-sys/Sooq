@@ -6,6 +6,7 @@ import { FastLink as Link } from '@/components/ui/fast-link';
 import { storeTone } from '@/lib/stories';
 import { CategoryChips } from '@/components/shop/category-chips';
 import { PromoCarousel } from '@/components/shop/promo-carousel';
+import { HomeCampaigns } from '@/components/shop/home-campaigns';
 import { ProductFeed } from '@/components/shop/product-feed';
 import { StoryBar } from '@/components/stories/story-bar';
 
@@ -59,7 +60,7 @@ export default async function HomePage() {
       <StoryBar />
 
       {/* حملة معتمدة من الإدارة؛ لا تُحجز أي مساحة عند عدم وجودها */}
-      {campaigns.length > 0 && <PromoCarousel slides={campaigns} look={style} compact />}
+      <HomeCampaigns slides={campaigns} look={style} />
 
       {/* كل المنتجات بشبكة عمودية؛ بقية الأقسام تظهر بعد آخر منتج */}
       <ProductFeed initial={first.items} total={first.total}>

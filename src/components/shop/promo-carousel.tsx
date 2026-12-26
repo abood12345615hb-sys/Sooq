@@ -3,9 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { FastLink as Link } from '@/components/ui/fast-link';
 import { Art } from '@/components/ui/art';
+import { getSupabase } from '@/lib/supabase/client';
+import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
-export type Slide = { id: string; title: string; subtitle: string | null; link: string | null; theme: string; ends_at: string | null; image_url?: string | null };
+export type Slide = { id: string; title: string; subtitle: string | null; link: string | null; theme: string; ends_at: string | null; image_url?: string | null; sponsored?: boolean; campaign_id?: string; price?: number | null };
 export type BannerLook = 'split' | 'photo';
 
 /** ألوان كل حملة ورسوماتها حسب «اللون» المختار من لوحة المحتوى؛ وتحل صورة المنتج محل الرسومات عند إضافتها */
@@ -81,7 +83,7 @@ function Card({ s, look, compact, first }: { s: Slide; look: BannerLook; compact
   const size = compact ? 'h-[120px] md:h-[160px]' : 'h-[160px] sm:h-[210px] md:h-[280px]';
   const pad = compact ? 'p-4 md:px-7 md:py-5' : 'p-4 sm:p-7 md:p-10';
   const button = s.link && (
-    <span className={cn('mt-2.5 inline-flex h-9 w-fit items-center rounded-full bg-snow px-4 text-xs font-semibold sm:mt-4 sm:h-10 sm:px-5 sm:text-sm', compact && 'mt-2 h-8')} style={{ color: t.btn }}>تسوّق الآن</span>
+    <span className={cn('mt-2.5 inline-flex h-9 w-fit items-center rounded-full bg-snow px-4 text-xs font-semibold sm:mt-4 sm:h-10 sm:px-5 sm:text-sm', compact && 'mt-2 h-8')} style={{ color: t.btn }}>{s.price ? `${formatPrice(s.price)} · تسوّق` : 'تسوّق الآن'}</span>
   );
   const text = (
     <>
@@ -119,5 +121,7 @@ function Card({ s, look, compact, first }: { s: Slide; look: BannerLook; compact
   );
   const cls = cn('relative block w-full overflow-hidden rounded-[22px] text-white md:rounded-[28px]', size);
   const bg = { background: `linear-gradient(105deg, ${t.from}, ${t.to})` };
-  return s.link ? <Link href={s.link} className={cls} style={bg} draggable={false}>{inner}</Link> : <div className={cls} style={bg}>{inner}</div>;
+  const tag = s.sponsored && <span className="absolute left-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-medium text-white">ممول</span>;
+  const track = () => { if (s.campaign_id) getSupabase().rpc('ad_track', { p_campaign: s.campaign_id, p_event: 'click' }).then(() => {}); };
+  return s.link ? <Link href={s.link} onClick={track} className={cls} style={bg} draggable={false}>{inner}{tag}</Link> : <div className={cls} style={bg}>{inner}</div>;
 }

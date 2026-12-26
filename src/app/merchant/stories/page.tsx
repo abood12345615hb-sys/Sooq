@@ -1,5 +1,6 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { CalendarClock, Eye, Film, ImagePlus, Lock, Send, Sparkles, Trash2, X } from 'lucide-react';
@@ -12,7 +13,7 @@ import { errorMessage } from '@/lib/utils';
 import { PageHeader } from '@/components/dashboard/shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Field, Select, Textarea } from '@/components/ui/field';
+import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { EmptyState, Skeleton } from '@/components/ui/misc';
 import { StoryAvatar } from '@/components/stories/story-avatar';
 
@@ -61,6 +62,9 @@ export default function MerchantStories() {
   const [caption, setCaption] = useState('');
   const [product, setProduct] = useState('');
   const [hours, setHours] = useState(24);
+  const [title, setTitle] = useState('');
+  const [cta, setCta] = useState<'auto' | 'store' | 'product' | 'cart'>('auto');
+  const [pos, setPos] = useState<'top' | 'middle' | 'bottom'>('bottom');
   const [busy, setBusy] = useState(false);
 
   const { data, loading, reload } = useQuery(async () => {
@@ -72,14 +76,14 @@ export default function MerchantStories() {
 
   const { data: products } = useQuery(async () => {
     if (!store) return [];
-    const { data } = await sb.from('seller_offers').select('product_variants(products(id,name,status))')
+    const { data } = await sb.from('seller_offers').select('product_variants(products(id,name,status,product_images(url,sort)))')
       .eq('store_id', store.id).neq('status', 'archived').limit(300);
-    const map = new Map<string, string>();
-    for (const r of (data ?? []) as unknown as { product_variants: { products: { id: string; name: string; status: string } | null } | null }[]) {
+    const map = new Map<string, { name: string; image: string | null }>();
+    for (const r of (data ?? []) as unknown as { product_variants: { products: { id: string; name: string; status: string; product_images: { url: string; sort: number }[] } | null } | null }[]) {
       const p = r.product_variants?.products;
-      if (p && p.status === 'active') map.set(p.id, p.name);
+      if (p && p.status === 'active') map.set(p.id, { name: p.name, image: [...(p.product_images ?? [])].sort((a, b) => a.sort - b.sort)[0]?.url ?? null });
     }
-    return Array.from(map, ([id, name]) => ({ id, name }));
+    return Array.from(map, ([id, v]) => ({ id, ...v }));
   }, [store?.id]);
 
   async function pick(files: FileList | null) {
@@ -102,20 +106,30 @@ export default function MerchantStories() {
 
   function clearDraft() {
     if (draft) URL.revokeObjectURL(draft.url);
-    setDraft(null); setCaption(''); setProduct(''); setHours(24);
+    setDraft(null); setCaption(''); setProduct(''); setHours(24); setTitle(''); setCta('auto'); setPos('bottom');
   }
 
+  const productImage = products?.find((p) => p.id === product)?.image ?? null;
+  const shown = draft?.url ?? productImage;
+
   async function publish() {
-    if (!store || !draft) return;
+    if (!store || (!draft && !productImage)) return;
     setBusy(true);
+    const extra = { p_store: store.id, p_title: title.trim() || null, p_caption: caption.trim() || null, p_product: product || null, p_cta: product ? cta : 'auto', p_text_pos: pos, p_hours: hours };
+    if (!draft) {
+      // بلا ملف: يستخدم الخادم صورة المنتج نفسها
+      const { error } = await sb.rpc('merchant_publish_story', { ...extra, p_media_url: productImage, p_media_path: null, p_media_type: 'image', p_duration_ms: 5000 });
+      setBusy(false);
+      if (error) return toast.error(errorMessage(error));
+      toast.success('نُشرت الحالة وتظهر الآن في الرئيسية'); clearDraft(); reload(); return;
+    }
     const path = `${store.id}/${crypto.randomUUID()}.${draft.ext}`;
     const contentType = draft.type === 'image' ? draft.file.type || `image/${draft.ext === 'jpg' ? 'jpeg' : draft.ext}` : `video/${draft.ext}`;
     const up = await sb.storage.from('stories').upload(path, draft.file, { contentType, upsert: false, cacheControl: '86400' });
     if (up.error) { setBusy(false); return toast.error('تعذر رفع الملف، تأكد أن اشتراك الاستوري ساري'); }
     const url = sb.storage.from('stories').getPublicUrl(path).data.publicUrl;
-    const { error } = await sb.rpc('merchant_add_story', {
-      p_store: store.id, p_media_url: url, p_media_path: path, p_media_type: draft.type,
-      p_caption: caption.trim() || null, p_product: product || null, p_hours: hours,
+    const { error } = await sb.rpc('merchant_publish_story', {
+      ...extra, p_media_url: url, p_media_path: path, p_media_type: draft.type,
       p_duration_ms: Math.round(draft.duration * 1000),
     });
     if (error) {
@@ -169,6 +183,7 @@ export default function MerchantStories() {
                 <div className="flex-1">
                   <h2 className="font-semibold">الاستوري غير مفعّل لمتجرك</h2>
                   <p className="mt-1 text-sm leading-6 text-ink-soft">يُفعَّل باشتراك شهري من إدارة سوقي. بعد التفعيل تظهر حالات متجرك لكل زوار المنصة في أعلى الصفحة الرئيسية لمدة 30 يومًا.</p>
+                  {can('finance') && <Link href="/merchant/subscription" className="mt-3 inline-block rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white">طلب التفعيل</Link>}
                 </div>
               </div>
             )}
@@ -217,12 +232,12 @@ export default function MerchantStories() {
             ) : (
               <>
                 <div className="relative mx-auto mt-4 aspect-[9/16] w-full max-w-[240px] overflow-hidden rounded-[26px] bg-ink ring-[6px] ring-ink">
-                  {draft ? (
+                  {shown ? (
                     <>
-                      {draft.type === 'image'
-                        ? <img src={draft.url} alt="" className="h-full w-full object-cover" />
+                      {draft?.type !== 'video'
+                        ? <img src={shown} alt="" className="h-full w-full object-cover" />
                         : <video src={draft.url} className="h-full w-full object-cover" autoPlay muted loop playsInline />}
-                      {caption && <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-10 text-xs leading-5 text-white">{caption}</p>}
+                      {(title || caption) && <div className={`absolute inset-x-0 p-3 text-xs leading-5 text-white ${pos === 'bottom' ? 'bottom-0 bg-gradient-to-t from-black/70 to-transparent pt-10' : `mx-2 rounded-xl bg-black/40 text-center ${pos === 'top' ? 'top-12' : 'top-1/2 -translate-y-1/2'}`}`}>{title && <b className="block text-sm">{title}</b>}{caption}</div>}
                       <button onClick={clearDraft} className="absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-black/50 text-white" aria-label="إزالة"><X className="h-4 w-4" /></button>
                     </>
                   ) : (
@@ -235,15 +250,19 @@ export default function MerchantStories() {
                 </div>
                 <input ref={input} type="file" hidden accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" onChange={(e) => pick(e.target.files)} />
                 <div className="mt-4 space-y-3">
+                  {!draft && productImage && <Button variant="outline" size="sm" className="w-full" onClick={() => input.current?.click()}><ImagePlus className="h-4 w-4" /> استخدم صورة أو فيديو آخر</Button>}
+                  <Field label={`العنوان (${title.length}/60)`}><Input maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="وصل حديثًا" /></Field>
                   <Field label={`النص (${caption.length}/200)`}>
                     <Textarea rows={2} maxLength={200} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="مثال: خصم 20% على السماعات حتى نهاية الأسبوع" />
                   </Field>
-                  <Field label="ربط بمنتج (اختياري)" hint="يظهر زر «تسوّق المنتج» أسفل الحالة">
+                  <Field label="مكان النص"><Select value={pos} onChange={(e) => setPos(e.target.value as typeof pos)}><option value="bottom">أسفل</option><option value="middle">وسط</option><option value="top">أعلى</option></Select></Field>
+                  <Field label="المنتج (اختياري)" hint="إذا لم ترفع ملفًا نستخدم صورة المنتج">
                     <Select value={product} onChange={(e) => setProduct(e.target.value)}>
                       <option value="">بدون، زر «زيارة المتجر»</option>
                       {(products ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                     </Select>
                   </Field>
+                  {product && <Field label="الزر أسفل الحالة"><Select value={cta} onChange={(e) => setCta(e.target.value as typeof cta)}><option value="auto">تسوّق المنتج</option><option value="cart">أضف إلى السلة</option><option value="store">زيارة المتجر</option></Select></Field>}
                   <Field label="مدة الظهور">
                     <div className="grid grid-cols-3 gap-2">
                       {STORY_HOURS.map((h) => (
@@ -252,7 +271,7 @@ export default function MerchantStories() {
                       ))}
                     </div>
                   </Field>
-                  <Button className="w-full" size="lg" onClick={publish} loading={busy} disabled={!draft}>
+                  <Button className="w-full" size="lg" onClick={publish} loading={busy} disabled={!shown}>
                     {draft?.type === 'video' ? <Film className="h-5 w-5" /> : <Send className="h-5 w-5" />} نشر الحالة
                   </Button>
                 </div>
