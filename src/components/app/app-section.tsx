@@ -10,7 +10,7 @@ export function AppSection() {
   const [s, setS] = useState<{ t: string; d: string; href: string } | null>(null);
   useEffect(() => {
     const code = installedCode();
-    if (code === null) { if (!insideApp()) setS({ t: 'تنزيل تطبيق سوقي', d: 'لأندرويد وآيفون، خفيف وتصلك إشعارات طلباتك', href: '/download' }); return; }
+    if (code === null) { if (!insideApp()) setS({ t: 'تنزيل تطبيق سوقي', d: 'تطبيق خفيف لأندرويد، ونسخة للآيفون', href: '/download' }); return; }
     loadAppInfo().then((i) => { if (i.release && i.release.code > code) setS({ t: `تحديث التطبيق إلى ${i.release.version}`, d: i.release.notes || 'نسخة أحدث جاهزة للتنزيل', href: '/download' }); }).catch(() => {});
   }, []);
   if (!s) return null;

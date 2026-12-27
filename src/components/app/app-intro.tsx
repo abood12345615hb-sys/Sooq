@@ -83,7 +83,7 @@ export function AppIntro() {
           <PhoneStage className="max-w-[min(420px,48dvh)] lg:order-2 lg:max-w-[480px]" />
           <div className="text-center lg:text-right">
             <h2 className="text-4xl font-extrabold leading-tight lg:text-6xl lg:leading-[1.25]">السوق كله <span className="text-accent-400">في جيبك</span></h2>
-            <p className="mx-auto mt-3 max-w-sm leading-7 text-white/75 lg:mx-0 lg:text-lg">افتحه بلمسة من شاشتك، وتصلك أخبار طلبك أولًا بأول{info.release ? `. حجمه ${sizeText(info.release.size)} فقط` : ''}.</p>
+            <p className="mx-auto mt-3 max-w-sm leading-7 text-white/75 lg:mx-0 lg:text-lg">تسوّق وتابع طلباتك بلمسة من شاشتك الرئيسية{info.release ? `. حجمه ${sizeText(info.release.size)} فقط` : ''}.</p>
             <div className="mx-auto mt-6 flex max-w-sm items-center gap-5 lg:mx-0 lg:max-w-md">
               <div className="flex-1"><DownloadOptions info={info} main /></div>
               <QrCode value={info.qr} className="hidden w-36 shrink-0 rounded-2xl lg:block" />

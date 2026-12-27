@@ -6,8 +6,10 @@ export function device(): Device {
   if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
   return /Android/i.test(ua) ? 'android' : 'desktop';
 }
-/** رقم نسخة تطبيق أندرويد المفتوح الآن (يرسله التطبيق في رابط البداية)، أو null */
+/** رقم نسخة تطبيق أندرويد المفتوح الآن (يعرّف التطبيق نفسه في اسم المتصفح)، أو null */
 export function installedCode(): number | null {
+  const ua = /SuoqiApp\/(\d{1,9})/.exec(navigator.userAgent);
+  if (ua) return Number(ua[1]);
   try {
     const q = new URLSearchParams(location.search);
     if (q.get('source') === 'app' && /^\d{1,9}$/.test(q.get('v') ?? '')) sessionStorage.setItem(APP_KEY, q.get('v')!);

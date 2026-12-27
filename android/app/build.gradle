@@ -20,6 +20,7 @@ android {
         resValue 'string', 'launch_url', "https://${host}/?source=app&v=${code}"
         resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${host}\\\"}}]"
     }
+    buildFeatures { buildConfig = true; resValues = true }
     signingConfigs {
         release {
             if (keyFile) {
@@ -41,6 +42,7 @@ android {
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     dependenciesInfo { includeInApk = false; includeInBundle = false }
+    testOptions { unitTests.includeAndroidResources = true }
     packaging { resources { excludes += ['META-INF/*.version', 'META-INF/*.kotlin_module', 'kotlin/**', 'DebugProbesKt.bin', 'META-INF/**/LICENSE*'] } }
 }
 
@@ -49,4 +51,8 @@ tasks.matching { it.name == 'assembleRelease' || it.name == 'bundleRelease' }.co
     doFirst { if (!keyFile) throw new GradleException('مفتاح التوقيع غير موجود (SIGNING_KEY_FILE)') }
 }
 
-dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
+dependencies {
+    implementation 'androidx.core:core:1.17.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}

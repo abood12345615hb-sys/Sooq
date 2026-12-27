@@ -63,7 +63,7 @@ jobs:
           echo "APP_VERSION_CODE=$APP_VERSION_CODE" >> "$GITHUB_ENV"
           echo "APP_VERSION_NAME=$APP_VERSION_NAME" >> "$GITHUB_ENV"
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew testReleaseUnitTest assembleRelease --no-daemon --stacktrace
 
       - name: التحقق من التوقيع
         if: steps.key.outputs.ready
@@ -80,6 +80,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NOTES: ${{ inputs.notes }}
         run: |
+          NOTES="${NOTES:-$(head -1 android/whatsnew.txt)}"
           jq -n --arg version "$APP_VERSION_NAME" --argjson code "$APP_VERSION_CODE" --argjson size "$(stat -c %s suoqi.apk)" \
             --arg sha256 "$(sha256sum suoqi.apk | cut -d' ' -f1)" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg notes "${NOTES:0:300}" \
             '{version:$version,code:$code,size:$size,sha256:$sha256,date:$date,notes:$notes}' > version.json

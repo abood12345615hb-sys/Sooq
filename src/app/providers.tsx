@@ -4,11 +4,13 @@ import { useEffect } from 'react';
 import { SessionProvider, useSession } from '@/hooks/use-session';
 import { useCurrencyStore } from '@/hooks/use-settings';
 import { PushPrompt } from '@/components/push-prompt';
+import { connectNativeApp } from '@/lib/native-app';
 import { useTheme } from '@/components/ui/theme-picker';
 import { RouteFeedback } from '@/components/route-feedback';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const theme = useTheme();
+  useEffect(connectNativeApp, []);
   return (
     <SessionProvider>
       <CurrencySync />
