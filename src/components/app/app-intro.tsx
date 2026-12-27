@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
-import { insideApp, installedCode } from '@/lib/app-device';
+import { device, insideApp, installedCode } from '@/lib/app-device';
 import type { AppInfo } from '@/lib/app-links';
 import { usePath } from '@/hooks/use-path';
 import { LogoImage } from '@/components/shop/logo';
@@ -36,7 +36,9 @@ export function AppIntro() {
         try { skip = Number(sessionStorage.getItem(UPD)) || 0; } catch { /* لا شيء */ }
         if (!i.release || i.release.code <= code || skip >= i.release.code) return;
         setInfo(i); setMode('update');
-      } else { document.body.dataset.intro = '1'; setInfo(i); setMode('intro'); }
+      } else if (device() === 'ios' || i.release || i.links.play || i.links.external) { // لا نعرض زرًا بلا ملف وراءه
+        document.body.dataset.intro = '1'; setInfo(i); setMode('intro');
+      }
     }).catch(() => {}), 900);
     return () => { live = false; clearTimeout(t); };
   }, [path]);
