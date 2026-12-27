@@ -4,3 +4,4 @@ local.properties
 *.jks
 *.p12
 *.keystore
+build.log

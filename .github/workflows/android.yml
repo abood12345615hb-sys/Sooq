@@ -23,7 +23,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +52,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
+          cache-dependency-path: android/**/*.gradle
 
       - name: بناء النسخة النهائية
         if: steps.key.outputs.ready
@@ -63,7 +65,14 @@ jobs:
           echo "APP_VERSION_CODE=$APP_VERSION_CODE" >> "$GITHUB_ENV"
           echo "APP_VERSION_NAME=$APP_VERSION_NAME" >> "$GITHUB_ENV"
           chmod +x gradlew
-          ./gradlew testReleaseUnitTest assembleRelease --no-daemon --stacktrace
+          # خادم المكتبات يرفض التنزيل أحيانًا: نعيد المحاولة لهذا السبب وحده، لا عند فشل اختبار أو خطأ في الكود
+          for try in 1 2 3 4 5; do
+            if ./gradlew testReleaseUnitTest assembleRelease --no-daemon > build.log 2>&1; then tail -5 build.log; exit 0; fi
+            tail -60 build.log
+            grep -rqE "Could not (GET|HEAD|download|resolve)|Failed to fetch maven artifact|Connection (reset|timed out)" build.log app/build/test-results 2>/dev/null || exit 1
+            echo "::notice::تعذّر تنزيل مكتبة، محاولة $((try + 1))"; rm -rf app/build/test-results; sleep $((try * 30))
+          done
+          exit 1
 
       - name: التحقق من التوقيع
         if: steps.key.outputs.ready

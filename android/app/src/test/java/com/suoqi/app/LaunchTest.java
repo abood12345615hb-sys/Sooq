@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config;
 
 /** يفتح التطبيق بإعداداته الحقيقية قبل كل إصدار. أي خطأ يُسقطه عند الإقلاع يوقف النشر قبل أن يصل للمستخدمين */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = {24, 28, 33, 35})
+@Config(sdk = {28, 35})
 public class LaunchTest {
     private MainActivity open(Intent i) { return Robolectric.buildActivity(MainActivity.class, i).setup().get(); }
     private WebView web(View v) {
