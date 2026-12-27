@@ -1,6 +1,6 @@
 'use client';
 import { FastLink as Link } from '@/components/ui/fast-link';
-import { usePathname } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 import { Bell, Gift, Globe, Heart, LifeBuoy, MapPin, MessageCircle, Package, RotateCcw, Shield, User } from 'lucide-react';
 import { useSession } from '@/hooks/use-session';
 import { cn } from '@/lib/utils';
@@ -20,7 +20,7 @@ const links = [
 ];
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
+  const path = usePath();
   const { ctx } = useSession();
   return (
     <div className="container grid grid-cols-[minmax(0,1fr)] gap-4 py-4 md:grid-cols-[240px_minmax(0,1fr)] md:gap-6 md:py-8">

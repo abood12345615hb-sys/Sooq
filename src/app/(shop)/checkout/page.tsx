@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { fetchCart, placeOrder } from '@/lib/api/cart';
 import { useQuery } from '@/hooks/use-query';
-import { usePublicSettings, useCurrencyStore, Money } from '@/hooks/use-settings';
+import { usePublicSettings, useCurrencyStore, Money, useMoney } from '@/hooks/use-settings';
 import { creditCampaign } from '@/lib/campaign';
 import { clearCache } from '@/lib/client-cache';
 import { useCartStore } from '@/stores/cart-store';
@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/field';
 type Pickup = { id: number; name: string; address: string | null; hours: string | null };
 
 function Checkout() {
+  const money = useMoney();
   const sb = getSupabase();
   const router = useRouter();
   const sp = useSearchParams();
@@ -107,7 +108,7 @@ function Checkout() {
                 text={settings.hub_enabled ? 'تصلك منتجاتك في طرد واحد' : 'تصلك منتجاتك إلى عنوانك مباشرة'} />
               {settings.pickup_enabled && (
                 <Choice active={delivery === 'pickup'} onClick={() => setDelivery('pickup')} icon={<Store />} title="استلام من نقطة سوقي"
-                  text={settings.pickup_fee > 0 ? `رسوم ${formatPrice(settings.pickup_fee)}` : 'بدون رسوم شحن'} />
+                  text={settings.pickup_fee > 0 ? `رسوم ${money(settings.pickup_fee)}` : 'بدون رسوم شحن'} />
               )}
             </div>
             {delivery === 'pickup' && (
@@ -142,7 +143,7 @@ function Checkout() {
             {/* لا يُذكر للعميل عدد المتاجر ولا تفصيل الرسوم: مبلغ توصيل واحد للطلب كله */}
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-50 p-3 text-sm">
               <span className="flex items-center gap-2 font-semibold"><Package className="h-4 w-4 text-brand-600" />{single ? 'طرد واحد يضم كل منتجاتك' : 'منتجات طلبك'} ({c.count})</span>
-              <span className="text-ink-soft">الوصول خلال {etaMin}–{single ? etaMax + 1 : etaMax} أيام · <b className="text-ink">{c.totals.shipping > 0 ? formatPrice(c.totals.shipping) : 'مجاني'}</b></span>
+              <span className="text-ink-soft">الوصول خلال {etaMin}–{single ? etaMax + 1 : etaMax} أيام · <b className="text-ink">{c.totals.shipping > 0 ? money(c.totals.shipping) : 'مجاني'}</b></span>
             </div>
             {!single && c.stores.length > 1 && (
               <p className="mt-3 flex gap-2 rounded-xl bg-sky-50 p-3 text-xs leading-5 text-sky-800"><Info className="h-4 w-4 shrink-0" /> قد تصل منتجاتك في أوقات مختلفة.</p>
@@ -169,7 +170,7 @@ function Checkout() {
                 <Coins className="h-5 w-5 text-amber-500" />
                 <span className="flex-1">
                   استخدم نقاطي <span className="text-ink-muted">(رصيدك {formatNumber(pts.balance)} نقطة)</span>
-                  {usePoints && pts.used > 0 && <b className="block text-emerald-700">خصم {formatPrice(pts.discount)} مقابل {formatNumber(pts.used)} نقطة</b>}
+                  {usePoints && pts.used > 0 && <b className="block text-emerald-700">خصم {money(pts.discount)} مقابل {formatNumber(pts.used)} نقطة</b>}
                   {pts.max < pts.min && <span className="block text-xs text-ink-muted">الحد الأدنى للاستبدال {formatNumber(pts.min)} نقطة</span>}
                 </span>
               </label>
@@ -181,7 +182,7 @@ function Checkout() {
         <div className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:h-fit">
           <div className="card p-5"><CouponInput value={coupon} message={c.coupon?.message} valid={c.coupon?.valid} onApply={setCoupon} /></div>
           <OrderSummary cart={c}>
-            {currency !== 'YER' && <p className="text-center text-xs text-ink-muted">≈ <Money value={c.totals.grand_total} /> · الدفع بالريال اليمني أو ما يعادله</p>}
+            {currency !== 'YER' && <p className="text-center text-xs text-ink-muted">الدفع بالريال اليمني أو ما يعادله</p>}
             {c.has_issues && <p className="rounded-xl bg-red-50 p-3 text-xs text-red-700">بعض المنتجات غير متاحة. <Link href="/cart" className="font-bold underline">راجع السلة</Link></p>}
             <Button className="w-full" size="lg" variant="accent" loading={placing}
               disabled={c.has_issues || !addressId || (!!coupon && !c.coupon?.valid) || (delivery === 'pickup' && !pickupId) || (payment === 'cod' && !!codOff)} onClick={submit}>

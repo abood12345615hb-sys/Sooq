@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سوقي</string>
+    <color name="bar">#FFFFFF</color>
+    <color name="nav">#FFFFFF</color>
+    <color name="bar_dark">#102526</color>
+    <color name="nav_dark">#102526</color>
+    <color name="splash_bg">#FFFFFF</color>
+    <color name="icon_bg">#FFFFFF</color>
+    <style name="Launch" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:colorPrimary">#079EA5</item>
+        <item name="android:colorAccent">#079EA5</item>
+    </style>
+</resources>

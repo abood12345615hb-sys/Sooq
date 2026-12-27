@@ -1,7 +1,8 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import { useEffect, useState } from 'react';
 import { Flame, Search, TrendingUp } from 'lucide-react';
-import { formatNumber, formatPrice } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 import { cached, peek } from '@/lib/client-cache';
 import { getSupabase } from '@/lib/supabase/client';
 import { loadTrending, type TrendingData, type TrendingItem } from '@/lib/api/trending';
@@ -16,6 +17,7 @@ const TTL = 5 * 60_000;
 
 /** الأسبوع جاهز من الخادم؛ بقية الفترات والأقسام تُجلب عند اختيارها وتُحفظ دقائق */
 export function TrendingView({ initial }: { initial: TrendingData }) {
+  const money = useMoney();
   const { qs, reader, update } = useUrlParams();
   const sp = new URLSearchParams(qs);
   const days = [1, 7, 30].includes(Number(sp.get('d'))) ? Number(sp.get('d')) : 7;
@@ -83,7 +85,7 @@ export function TrendingView({ initial }: { initial: TrendingData }) {
               <div className="min-w-0 flex-1">
                 <Badge p={p} />
                 <p className="mt-1 line-clamp-2 font-semibold">{p.name}</p>
-                <p className="mt-1 text-lg font-extrabold">{formatPrice(p.price)}{p.original_price && <span className="mr-2 text-xs font-normal text-ink-muted line-through">{formatPrice(p.original_price)}</span>}</p>
+                <p className="mt-1 text-lg font-extrabold">{money(p.price)}{p.original_price && <span className="mr-2 text-xs font-normal text-ink-muted line-through">{money(p.original_price)}</span>}</p>
                 {(p.views > 0 || p.sold > 0) && <p className="text-[11px] text-ink-muted">{p.views ? `${formatNumber(p.views)} مشاهدة` : ''}{p.sold ? ` · ${formatNumber(p.sold)} طلب` : ''}</p>}
               </div>
             </Link>

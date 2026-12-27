@@ -1,8 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { FastLink as Link } from '@/components/ui/fast-link';
-import { Bell, Boxes, Gift, Heart, LayoutDashboard, LogOut, MessageCircle, Package, ShieldCheck, ShoppingCart, Store, Truck, User } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
+import { Bell, Boxes, Gift, Heart, LayoutDashboard, LogOut, MessageCircle, Package, ShieldCheck, ShoppingCart, Smartphone, Store, Truck, User } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 import { ThemeButton } from '@/components/ui/theme-picker';
 import { Logo } from './logo';
 import { SearchBar } from './search-bar';
@@ -17,7 +18,7 @@ import { cn } from '@/lib/utils';
 const SEARCH_ON = [/^\/$/, /^\/categories(\/|$)/, /^\/c\//];
 
 export function Header() {
-  const path = usePathname();
+  const path = usePath();
   const showSearch = SEARCH_ON.some((r) => r.test(path));
   const count = useCartStore((s) => s.count);
   const pulse = useCartStore((s) => s.pulse);
@@ -93,6 +94,7 @@ export function Header() {
                     <MenuLink href="/account/orders" icon={<Package />} onClick={() => setMenu(false)}>طلباتي</MenuLink>
                     <MenuLink href="/account/chats" icon={<MessageCircle />} onClick={() => setMenu(false)}>محادثاتي</MenuLink>
                     <MenuLink href="/account/rewards" icon={<Gift />} onClick={() => setMenu(false)}>نقاطي{ctx?.points ? ` (${ctx.points})` : ''}</MenuLink>
+                    <MenuLink href="/download" icon={<Smartphone />} onClick={() => setMenu(false)}>تنزيل التطبيق</MenuLink>
                     {isCourier && <MenuLink href="/courier" icon={<Truck />} onClick={() => setMenu(false)}>تطبيق المندوب</MenuLink>}
                     {isHub && <MenuLink href="/hub" icon={<Boxes />} onClick={() => setMenu(false)}>مركز التجميع</MenuLink>}
                     {isMerchant && <MenuLink href="/merchant" icon={<Store />} onClick={() => setMenu(false)}>لوحة التاجر</MenuLink>}

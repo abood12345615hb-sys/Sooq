@@ -7,6 +7,15 @@ import { NextResponse } from 'next/server';
  */
 const LINKS = [
   {
+    // تطبيق سوقي الحالي (مجلد android). البصمة نفسها في android/signing.sha256
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: {
+      namespace: 'android_app',
+      package_name: 'com.suoqi.app',
+      sha256_cert_fingerprints: ['8E:89:BE:51:3A:2E:7D:62:B3:0A:CA:EE:0D:06:F6:7E:3E:2A:52:8E:55:31:D7:75:77:B9:52:6F:04:EC:4F:C6'],
+    },
+  },
+  {
     relation: ['delegate_permission/common.handle_all_urls'],
     target: {
       namespace: 'android_app',

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { BarChart3, Store, PackageCheck, ShoppingCart, Users, FolderTree, LayoutTemplate, TicketPercent, Wallet, Settings, MessageSquare, ScrollText, ShieldAlert, ShieldCheck, CircleDashed, Activity, BadgeDollarSign, BellRing, Truck, Gift, Megaphone, LifeBuoy, Calculator, Globe, Link2, ReceiptText } from 'lucide-react';
+import { usePath } from '@/hooks/use-path';
+import { BarChart3, Store, PackageCheck, ShoppingCart, Users, FolderTree, LayoutTemplate, TicketPercent, Wallet, Settings, MessageSquare, ScrollText, ShieldAlert, ShieldCheck, CircleDashed, Activity, BadgeDollarSign, BellRing, Truck, Gift, Megaphone, LifeBuoy, Calculator, Globe, Link2, ReceiptText, Smartphone } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/shell';
 import { useSession } from '@/hooks/use-session';
 import { Skeleton, EmptyState } from '@/components/ui/misc';
@@ -22,6 +22,7 @@ const nav = [
   { href: '/admin/users', label: 'المستخدمون والأدوار', icon: Users },
   { href: '/admin/taxonomy', label: 'التصنيفات والعلامات', icon: FolderTree },
   { href: '/admin/content', label: 'المحتوى والبانرات', icon: LayoutTemplate },
+  { href: '/admin/app', label: 'تطبيق الجوال', icon: Smartphone },
   { href: '/admin/campaigns', label: 'روابط الحملات', icon: Link2 },
   { href: '/admin/promotions', label: 'كوبونات المنصة', icon: TicketPercent },
   { href: '/admin/loyalty', label: 'النقاط والمكافآت', icon: Gift },
@@ -40,7 +41,7 @@ const CONTENT_PAGES = ['/admin/content', '/admin/campaigns', '/admin/broadcasts'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { loading, isStaff, isContent, ctx } = useSession();
-  const path = usePathname();
+  const path = usePath();
   if (loading) return <div className="p-8"><Skeleton className="h-96" /></div>;
   // مسؤول المحتوى يرى صفحات الحملات فقط (والخادم يمنع ما عداها أصلًا)
   const items = isStaff ? nav : nav.filter((n) => CONTENT_PAGES.includes(n.href));

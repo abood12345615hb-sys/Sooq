@@ -1,19 +1,21 @@
+'use client';
+import { PaidInYer, useMoney } from '@/hooks/use-settings';
 import type { CartData } from '@/lib/types';
-import { formatPrice } from '@/lib/format';
 
 export function OrderSummary({ cart, children }: { cart: CartData; children?: React.ReactNode }) {
+  const money = useMoney();
   const t = cart.totals;
   return (
     <div className="card space-y-3 p-5">
       <h2 className="text-lg font-bold">ملخص الطلب</h2>
-      <Row label={`المنتجات (${cart.count})`} value={formatPrice(t.original_subtotal)} />
-      {t.merchant_discount > 0 && <Row label="الخصم" value={`- ${formatPrice(t.merchant_discount)}`} green />}
-      {t.coupon_discount > 0 && <Row label="الكوبون" value={`- ${formatPrice(t.coupon_discount)}`} green />}
-      {(t.points_discount ?? 0) > 0 && <Row label="خصم النقاط" value={`- ${formatPrice(t.points_discount)}`} green />}
-      <Row label="رسوم التوصيل" value={t.shipping > 0 ? formatPrice(t.shipping) : 'مجاني'} />
+      <Row label={`المنتجات (${cart.count})`} value={money(t.original_subtotal)} />
+      {t.merchant_discount > 0 && <Row label="الخصم" value={`- ${money(t.merchant_discount)}`} green />}
+      {t.coupon_discount > 0 && <Row label="الكوبون" value={`- ${money(t.coupon_discount)}`} green />}
+      {(t.points_discount ?? 0) > 0 && <Row label="خصم النقاط" value={`- ${money(t.points_discount)}`} green />}
+      <Row label="رسوم التوصيل" value={t.shipping > 0 ? money(t.shipping) : 'مجاني'} />
       <div className="flex items-center justify-between border-t border-dashed border-slate-200 pt-3">
         <span className="font-bold">الإجمالي</span>
-        <span className="text-2xl font-extrabold text-brand-700">{formatPrice(t.grand_total)}</span>
+        <span className="text-2xl font-extrabold text-brand-700">{money(t.grand_total)}<PaidInYer value={t.grand_total} /></span>
       </div>
       {children}
     </div>

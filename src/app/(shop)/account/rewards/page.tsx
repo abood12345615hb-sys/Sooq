@@ -1,11 +1,12 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import { useState } from 'react';
 import { CalendarCheck, Copy, Flame, Gift, Coins, Share2, Ticket, Trophy, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { useSession } from '@/hooks/use-session';
-import { formatDate, formatNumber, formatPrice } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import { errorMessage, cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
@@ -26,6 +27,7 @@ type Center = {
 };
 
 export default function RewardsPage() {
+  const money = useMoney();
   const sb = getSupabase();
   const { refresh } = useSession();
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export default function RewardsPage() {
   if (!c) return null;
   if (!c.settings.enabled) return <div className="tile"><EmptyState icon={<Gift />} title="برنامج المكافآت قريبًا" text="ترقّب نقاطًا وهدايا على مشترياتك." /></div>;
 
-  const coupon = (t: string, v: number) => (t.includes('percent') || t === 'percent' ? `${v}%` : formatPrice(v));
+  const coupon = (t: string, v: number) => (t.includes('percent') || t === 'percent' ? `${v}%` : money(v));
 
   return (
     <div className="space-y-5">
@@ -57,7 +59,7 @@ export default function RewardsPage() {
         <Sparkles className="absolute -left-4 -top-4 h-28 w-28 opacity-10" />
         <p className="text-sm text-white/70">رصيد نقاطك</p>
         <p className="mt-1 text-4xl font-black">{formatNumber(c.balance)} <span className="text-base font-medium">نقطة</span></p>
-        <p className="mt-1 text-sm text-white/80">تعادل {formatPrice(c.balance * c.settings.point_value)} عند الدفع{c.pending > 0 ? ` · ${formatNumber(c.pending)} نقطة قيد التفعيل` : ''}</p>
+        <p className="mt-1 text-sm text-white/80">تعادل {money(c.balance * c.settings.point_value)} عند الدفع{c.pending > 0 ? ` · ${formatNumber(c.pending)} نقطة قيد التفعيل` : ''}</p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button variant="accent" disabled={c.checkin.today} loading={busy === 'checkin'}
             onClick={() => run('checkin', () => sb.rpc('daily_checkin'), (d: { points: number; bonus: number }) => `+${d.points + d.bonus} نقطة${d.bonus ? ' مع مكافأة الأيام المتتالية 🎉' : ''}`)}>
@@ -88,7 +90,7 @@ export default function RewardsPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             {c.rewards.map((r) => (
               <div key={r.id} className="flex items-center gap-3 rounded-2xl bg-mist p-4">
-                <div className="flex-1"><p className="font-bold">{r.title}</p><p className="text-xs text-ink-soft">كوبون {coupon(r.type, r.value)}{r.min_cart > 0 ? ` للطلبات فوق ${formatPrice(r.min_cart)}` : ''} · صالح {r.valid_days} يومًا</p></div>
+                <div className="flex-1"><p className="font-bold">{r.title}</p><p className="text-xs text-ink-soft">كوبون {coupon(r.type, r.value)}{r.min_cart > 0 ? ` للطلبات فوق ${money(r.min_cart)}` : ''} · صالح {r.valid_days} يومًا</p></div>
                 <Button size="sm" disabled={c.balance < r.cost} loading={busy === `r${r.id}`}
                   onClick={() => run(`r${r.id}`, () => sb.rpc('redeem_reward', { p_reward: r.id }), (d: { code: string }) => `كوبونك: ${d.code}`)}>{formatNumber(r.cost)} نقطة</Button>
               </div>
@@ -107,7 +109,7 @@ export default function RewardsPage() {
                   onClick={() => run(`p${p.id}`, () => sb.rpc('claim_coupon_pack', { p_pack: p.id }), (d: { codes: string[] }) => `أُضيفت ${d.codes.length} كوبونات إلى حسابك`)}>{p.claimed ? 'تم الاستلام' : 'احصل عليها'}</Button>
               </div>
               <div className="scrollbar-none mt-3 flex gap-2 overflow-x-auto">
-                {p.coupons.map((x, i) => <span key={i} className="shrink-0 rounded-xl border border-dashed border-accent-300 bg-white px-3 py-1.5 text-xs"><b>{formatPrice(x.value)}</b>{x.min_cart ? <span className="text-ink-muted"> / {formatNumber(x.min_cart)}+</span> : null}</span>)}
+                {p.coupons.map((x, i) => <span key={i} className="shrink-0 rounded-xl border border-dashed border-accent-300 bg-white px-3 py-1.5 text-xs"><b>{money(x.value)}</b>{x.min_cart ? <span className="text-ink-muted"> / {money(x.min_cart)}+</span> : null}</span>)}
               </div>
             </div>
           ))}
@@ -156,7 +158,7 @@ export default function RewardsPage() {
           <div className="grid gap-2 sm:grid-cols-2">
             {c.coupons.map((x) => (
               <div key={x.code} className={cn('flex items-center gap-3 rounded-2xl border border-dashed p-3', x.used || new Date(x.ends_at) < new Date() ? 'border-slate-200 opacity-50' : 'border-brand-300 bg-brand-50/40')}>
-                <div className="flex-1"><p className="font-mono font-bold" dir="ltr">{x.code}</p><p className="text-xs text-ink-soft">{coupon(x.type, x.value)}{x.min_cart > 0 ? ` · فوق ${formatPrice(x.min_cart)}` : ''} · حتى {formatDate(x.ends_at)}</p></div>
+                <div className="flex-1"><p className="font-mono font-bold" dir="ltr">{x.code}</p><p className="text-xs text-ink-soft">{coupon(x.type, x.value)}{x.min_cart > 0 ? ` · فوق ${money(x.min_cart)}` : ''} · حتى {formatDate(x.ends_at)}</p></div>
                 {!x.used && <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard?.writeText(x.code); toast.success('تم النسخ'); }}><Copy className="h-4 w-4" /></Button>}
               </div>
             ))}
@@ -182,6 +184,7 @@ export default function RewardsPage() {
 }
 
 function GiftModal({ gift, onClose, onDone }: { gift: Center['gifts'][number] | null; onClose: () => void; onDone: () => void }) {
+  const money = useMoney();
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   if (!gift) return null;
@@ -192,7 +195,7 @@ function GiftModal({ gift, onClose, onDone }: { gift: Center['gifts'][number] | 
       <div className="grid gap-2">
         {gift.options.map((o) => (
           <button key={o.key} onClick={() => toggle(o.key)} className={cn('rounded-xl p-3 text-right text-sm ring-2 transition', picked.includes(o.key) ? 'bg-brand-50 ring-brand-500' : 'ring-slate-200')}>
-            <b>{o.title}</b><span className="block text-xs text-ink-muted">{o.type === 'points' ? `${o.value} نقطة` : o.type === 'coupon_percent' ? `كوبون ${o.value}%` : `كوبون ${formatPrice(o.value)}`}</span>
+            <b>{o.title}</b><span className="block text-xs text-ink-muted">{o.type === 'points' ? `${o.value} نقطة` : o.type === 'coupon_percent' ? `كوبون ${o.value}%` : `كوبون ${money(o.value)}`}</span>
           </button>
         ))}
       </div>

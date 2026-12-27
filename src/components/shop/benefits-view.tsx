@@ -1,4 +1,5 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, Gift, TicketPercent, Tickets, Trophy } from 'lucide-react';
@@ -6,7 +7,7 @@ import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { useSession } from '@/hooks/use-session';
-import { formatDate, formatNumber, formatPrice } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,16 +24,17 @@ type Kind = 'coupon' | 'pack' | 'gift' | 'raffle';
 type Row = { key: string; kind: Kind; title: string; sub: string; ends_at: string | null; ended: boolean; done?: boolean; terms: string[]; coupon?: Coupon; winners?: string[] };
 
 const KIND = { coupon: { l: 'كوبونات', i: TicketPercent, c: '#F26A0A' }, pack: { l: 'باقات', i: Tickets, c: '#079EA5' }, gift: { l: 'هدايا', i: Gift, c: '#DB2777' }, raffle: { l: 'مسابقات', i: Trophy, c: '#7C3AED' } } as const;
-const amount = (c: Coupon) => (c.type === 'percent' ? `خصم ${c.value}%` : `خصم ${formatPrice(c.value)}`);
+type Fmt = ReturnType<typeof useMoney>;
+const amount = (c: Coupon, money: Fmt) => (c.type === 'percent' ? `خصم ${c.value}%` : `خصم ${money(c.value)}`);
 
-function rows(d: Center): Row[] {
+function rows(d: Center, money: Fmt): Row[] {
   return [
-    ...d.coupons.map((c): Row => ({ key: `c${c.code}`, kind: 'coupon', title: amount(c), sub: c.store ? `من ${c.store.name}` : 'من سوقي', ends_at: c.ends_at, ended: c.ended, coupon: c, terms: [
-      c.max_discount && c.type === 'percent' ? `أقصى خصم ${formatPrice(c.max_discount)}` : '',
-      c.min_cart > 0 ? `للطلبات من ${formatPrice(c.min_cart)} فأكثر` : 'بلا حد أدنى للطلب',
+    ...d.coupons.map((c): Row => ({ key: `c${c.code}`, kind: 'coupon', title: amount(c, money), sub: c.store ? `من ${c.store.name}` : 'من سوقي', ends_at: c.ends_at, ended: c.ended, coupon: c, terms: [
+      c.max_discount && c.type === 'percent' ? `أقصى خصم ${money(c.max_discount)}` : '',
+      c.min_cart > 0 ? `للطلبات من ${money(c.min_cart)} فأكثر` : 'بلا حد أدنى للطلب',
       c.store ? `على منتجات ${c.store.name} فقط` : 'على كل المنتجات في سوقي',
       `${c.per_user === 1 ? 'استخدام واحد' : `${formatNumber(c.per_user)} استخدامات`} لكل عميل`, 'كوبون واحد لكل طلب'].filter(Boolean) })),
-    ...d.packs.map((p): Row => ({ key: `p${p.id}`, kind: 'pack', title: p.title, sub: `${formatNumber(p.count)} كوبونات بقيمة ${formatPrice(p.total)}`, ends_at: p.ends_at, ended: p.ended, done: p.done, terms: [
+    ...d.packs.map((p): Row => ({ key: `p${p.id}`, kind: 'pack', title: p.title, sub: `${formatNumber(p.count)} كوبونات بقيمة ${money(p.total)}`, ends_at: p.ends_at, ended: p.ended, done: p.done, terms: [
       p.description ?? '', p.new_users_only ? 'للعملاء الجدد فقط' : 'لكل العملاء', `الكوبونات صالحة ${formatNumber(p.valid_days)} يومًا من استلامها`, 'تُستلم مرة واحدة لكل حساب'].filter(Boolean) })),
     ...d.gifts.map((g): Row => ({ key: `g${g.id}`, kind: 'gift', title: g.title, sub: `اختر ${formatNumber(g.pick_count)} من ${formatNumber(g.options.length)}`, ends_at: g.ends_at, ended: g.ended, done: g.done, terms: [
       g.description ?? '', g.min_orders > 0 ? `شرط الاستحقاق: ${formatNumber(g.min_orders)} طلبات مكتملة على الأقل` : 'متاحة لكل العملاء', `الخيارات: ${g.options.join('، ')}`, 'للاستلام: افتح نقاطي ومكافآتي، اختر هديتك، ثم أكّد'].filter(Boolean) })),
@@ -48,16 +50,18 @@ function left(ends: string | null) {
 }
 
 export function BenefitsView() {
+  const money = useMoney();
   const router = useRouter();
   const { user } = useSession();
   const [tab, setTab] = useState<'now' | 'ended'>('now');
   const [kind, setKind] = useState<Kind | null>(null);
   const [open, setOpen] = useState<Row | null>(null);
-  const { data, loading, error, reload } = useQuery(async () => {
+  const { data: raw, loading, error, reload } = useQuery(async () => {
     const { data, error } = await getSupabase().rpc('benefits_center');
     if (error) throw error;
-    return rows(data as Center);
+    return data as Center;
   }, [user?.id], { key: `benefits:${user?.id ?? ''}`, ttl: 60_000 });
+  const data = raw && rows(raw, money);
 
   if (loading && !data) return <div className="grid gap-3 sm:grid-cols-2"><Skeleton className="h-24" /><Skeleton className="h-24" /><Skeleton className="h-24" /></div>;
   if (!data) return <div className="tile p-8 text-center text-sm text-ink-soft"><p>{error}</p><Button className="mt-4" onClick={reload}>إعادة المحاولة</Button></div>;

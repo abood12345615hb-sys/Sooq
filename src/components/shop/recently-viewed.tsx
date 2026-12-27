@@ -1,9 +1,9 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import { FastLink as Link } from '@/components/ui/fast-link';
 import { useEffect, useState } from 'react';
 import { History } from 'lucide-react';
 import { ProductImage } from './product-image';
-import { formatPrice } from '@/lib/format';
 
 const KEY = 'sawqy-recent';
 type Recent = { slug: string; name: string; image: string | null; price: number };
@@ -24,6 +24,7 @@ export function TrackRecent({ item }: { item: Recent }) {
 }
 
 export function RecentlyViewed({ exclude }: { exclude?: string }) {
+  const money = useMoney();
   const [items, setItems] = useState<Recent[]>([]);
   useEffect(() => { setItems(read().filter((r) => r.slug !== exclude)); }, [exclude]);
   if (items.length < 2) return null;
@@ -35,7 +36,7 @@ export function RecentlyViewed({ exclude }: { exclude?: string }) {
           <Link key={r.slug} href={`/p/${r.slug}`} className="w-32 shrink-0 rounded-2xl border border-line bg-white p-2">
             <div className="relative aspect-square overflow-hidden rounded-xl bg-mist"><ProductImage src={r.image} alt={r.name} sizes="128px" /></div>
             <p className="mt-1.5 line-clamp-2 text-xs">{r.name}</p>
-            <p className="text-xs font-semibold">{formatPrice(r.price)}</p>
+            <p className="text-xs font-semibold">{money(r.price)}</p>
           </Link>
         ))}
       </div>

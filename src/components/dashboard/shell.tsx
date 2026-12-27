@@ -1,6 +1,6 @@
 'use client';
 import { FastLink as Link } from '@/components/ui/fast-link';
-import { usePathname } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 import { useState } from 'react';
 import { Menu, X, ArrowRight } from 'lucide-react';
 import { LogoImage } from '@/components/shop/logo';
@@ -11,7 +11,7 @@ export type NavItem = { href: string; label: string; icon: React.ComponentType<{
 export function DashboardShell({ title, nav, children, header, accent = 'from-brand-900 to-brand-800' }: {
   title: string; nav: NavItem[]; children: React.ReactNode; header?: React.ReactNode; accent?: string;
 }) {
-  const path = usePathname();
+  const path = usePath();
   const [open, setOpen] = useState(false);
   const root = nav[0]?.href;
   const sidebar = (

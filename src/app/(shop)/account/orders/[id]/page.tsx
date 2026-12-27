@@ -7,7 +7,7 @@ import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
 import { formatDate, formatPrice } from '@/lib/format';
 import { FULFILLMENT_LABEL, HUB_TIMELINE, ORDER_STATUS, PAYMENT_STATUS, SUB_STATUS, SUB_TIMELINE } from '@/lib/status';
-import { usePayLabel, usePublicSettings } from '@/hooks/use-settings';
+import { usePayLabel, usePublicSettings, useMoney, Money } from '@/hooks/use-settings';
 import { paymentWhatsAppLink } from '@/lib/whatsapp';
 import { errorMessage, cn } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/badge';
@@ -22,6 +22,7 @@ type Sub = { id: string; sub_no: string; status: string; subtotal: number; shipp
   order_status_history: { to_status: string; created_at: string; reason: string | null }[] };
 
 export default function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
+  const money = useMoney();
   const { id } = use(params);
   const sb = getSupabase();
   const [review, setReview] = useState<Item | null>(null);
@@ -155,7 +156,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
                         <p className="text-xs text-ink-muted">{it.variant_name ? `${it.variant_name} · ` : ''}الكمية {it.qty}</p>
                       </div>
                       {!off && OFF.includes(itemStatus.get(it.id)!) && <StatusBadge map={SUB_STATUS} value={itemStatus.get(it.id)!} />}
-                      <b className="text-sm">{formatPrice(it.line_total)}</b>
+                      <b className="text-sm">{money(it.line_total)}</b>
                       {itemStatus.get(it.id) === 'delivered' && (
                         <div className="flex w-full gap-2 sm:w-auto">
                           {rv && <Button size="sm" variant="soft" onClick={() => setReview(it)}><Star className="h-4 w-4" /> تعديل التقييم</Button>}
@@ -169,8 +170,8 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
               </div>
               <div className="mt-3 flex justify-end gap-6 border-t border-slate-100 pt-3 text-sm">
                 {/* عند تعدد الأجزاء تظهر رسوم التوصيل مرة واحدة في ملخص الطلب فقط */}
-                {groups.length === 1 && <span className="text-ink-soft">رسوم التوصيل: <b className="text-ink">{s.shipping_fee > 0 ? formatPrice(s.shipping_fee) : 'مجاني'}</b></span>}
-                <span className="text-ink-soft">الإجمالي: <b className="text-ink">{formatPrice(groups.length === 1 ? s.total : s.total - s.shipping_fee)}</b></span>
+                {groups.length === 1 && <span className="text-ink-soft">رسوم التوصيل: <b className="text-ink">{s.shipping_fee > 0 ? money(s.shipping_fee) : 'مجاني'}</b></span>}
+                <span className="text-ink-soft">الإجمالي: <b className="text-ink">{money(groups.length === 1 ? s.total : s.total - s.shipping_fee)}</b></span>
               </div>
             </div>
           </div>
@@ -184,11 +185,11 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
           <p className="text-sm text-ink-soft">{[addr.governorate, addr.city, addr.district, addr.street, addr.details].filter(Boolean).join('، ')}</p>
         </div>
         <div className="card space-y-1.5 p-5 text-sm">
-          <div className="flex justify-between"><span className="text-ink-soft">المنتجات</span><b>{formatPrice(order.subtotal)}</b></div>
-          {order.discount_total > 0 && <div className="flex justify-between"><span className="text-ink-soft">الخصومات</span><b className="text-emerald-600">- {formatPrice(order.discount_total)}</b></div>}
-          <div className="flex justify-between"><span className="text-ink-soft">رسوم التوصيل</span><b>{formatPrice(order.shipping_total)}</b></div>
+          <div className="flex justify-between"><span className="text-ink-soft">المنتجات</span><b>{money(order.subtotal)}</b></div>
+          {order.discount_total > 0 && <div className="flex justify-between"><span className="text-ink-soft">الخصومات</span><b className="text-emerald-600">- {money(order.discount_total)}</b></div>}
+          <div className="flex justify-between"><span className="text-ink-soft">رسوم التوصيل</span><b>{money(order.shipping_total)}</b></div>
           <div className="flex justify-between"><span className="text-ink-soft">طريقة الدفع</span><b>{payLabel(order.payment_channel)}</b></div>
-          <div className="flex justify-between border-t border-slate-100 pt-2 text-base"><span className="font-bold">الإجمالي</span><b className="text-brand-700">{formatPrice(order.grand_total)}</b></div>
+          <div className="flex justify-between border-t border-slate-100 pt-2 text-base"><span className="font-bold">الإجمالي</span><b className="text-brand-700"><Money value={order.grand_total} showBase /></b></div>
         </div>
       </div>
 

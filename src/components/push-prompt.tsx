@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 import { BellRing, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { enablePush, pushEnabledLocally, pushSupported } from '@/lib/push';
@@ -22,7 +22,7 @@ function snoozed() {
 export function PushPrompt() {
   const { user, loading } = useSession();
   const uid = user?.id;
-  const pathname = usePathname();
+  const pathname = usePath();
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -41,7 +41,7 @@ export function PushPrompt() {
         enablePush().catch(() => undefined);
         return;
       }
-      timer = setTimeout(() => !cancelled && setShow(true), 2500);
+      timer = setTimeout(() => !cancelled && !document.body.dataset.intro && setShow(true), 2500); // لا نزاحم شاشة تنزيل التطبيق
     })();
     return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [loading, uid]);

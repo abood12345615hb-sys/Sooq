@@ -1,0 +1,90 @@
+name: تطبيق أندرويد
+
+# كل تعديل داخل مجلد android على main يُصدر نسخة نهائية موقّعة وينشرها. ويمكن الإصدار يدويًا من «Run workflow».
+# الموقع يقرأ آخر إصدار من تلقاء نفسه: يتحدّث زر التنزيل ورمز QR ويصل الإشعار للمستخدمين خلال دقائق.
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: ما الجديد؟ (يظهر في إشعار التحديث)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: مفتاح التوقيع
+        id: key
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          if [ -z "$ANDROID_SIGNING" ]; then
+            msg="لم تُبنَ النسخة: أضف السر ANDROID_SIGNING من Settings ← Secrets and variables ← Actions ثم اضغط Run workflow"
+            if [ "$GITHUB_EVENT_NAME" = push ]; then echo "::warning::$msg"; exit 0; fi
+            echo "::error::$msg"; exit 1
+          fi
+          umask 077
+          pw="${ANDROID_SIGNING%%:*}"; pw="$(printf %s "$pw" | tr -d '[:space:]')"
+          echo "::add-mask::$pw"
+          printf %s "${ANDROID_SIGNING#*:}" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.p12"
+          echo "SIGNING_PASSWORD=$pw" >> "$GITHUB_ENV"
+          echo "SIGNING_KEY_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          echo "ready=1" >> "$GITHUB_OUTPUT"
+
+      - if: steps.key.outputs.ready
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: بناء النسخة النهائية
+        if: steps.key.outputs.ready
+        working-directory: android
+        env:
+          RUN: ${{ github.run_number }}
+        run: |
+          export APP_VERSION_CODE=$((100 + RUN)) APP_VERSION_NAME="1.0.$RUN"
+          echo "APP_VERSION_CODE=$APP_VERSION_CODE" >> "$GITHUB_ENV"
+          echo "APP_VERSION_NAME=$APP_VERSION_NAME" >> "$GITHUB_ENV"
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: التحقق من التوقيع
+        if: steps.key.outputs.ready
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk suoqi.apk
+          signer="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          got="$("$signer" verify --print-certs suoqi.apk | grep -oiE 'certificate SHA-256 digest: [0-9a-f]{64}' | head -1 | awk '{print $NF}')"
+          # توقيع مختلف يمنع المستخدمين من تحديث التطبيق ويكسر ارتباطه بالموقع
+          if [ "$got" != "$(tr -d '[:space:]' < android/signing.sha256)" ]; then echo "::error::مفتاح التوقيع لا يطابق مفتاح التطبيق"; exit 1; fi
+
+      - name: نشر الإصدار
+        if: steps.key.outputs.ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          jq -n --arg version "$APP_VERSION_NAME" --argjson code "$APP_VERSION_CODE" --argjson size "$(stat -c %s suoqi.apk)" \
+            --arg sha256 "$(sha256sum suoqi.apk | cut -d' ' -f1)" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg notes "${NOTES:0:300}" \
+            '{version:$version,code:$code,size:$size,sha256:$sha256,date:$date,notes:$notes}' > version.json
+          gh release create "v$APP_VERSION_NAME" suoqi.apk version.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "سوقي $APP_VERSION_NAME" --notes "${NOTES:-نسخة أندرويد من تطبيق سوقي}"
+      - name: حذف المفتاح
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"

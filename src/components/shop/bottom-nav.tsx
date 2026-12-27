@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 import { Flame, Home, LayoutGrid, ShoppingCart, Store } from 'lucide-react';
 import { useCartStore } from '@/stores/cart-store';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,7 @@ const side = [
 
 /** شريط التنقل السفلي للجوال: السلة بارزة في المنتصف */
 export function BottomNav() {
-  const path = usePathname();
+  const path = usePath();
   const count = useCartStore((s) => s.count);
   const cartActive = path.startsWith('/cart');
   return (

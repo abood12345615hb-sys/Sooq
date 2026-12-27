@@ -1,10 +1,10 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import { FastLink as Link } from '@/components/ui/fast-link';
 import { useState } from 'react';
 import { Heart, Plus, Check, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ProductCardData } from '@/lib/types';
-import { formatPrice } from '@/lib/format';
 import { ProductImage } from './product-image';
 import { useAddToCart } from '@/hooks/use-add-to-cart';
 import { useSession } from '@/hooks/use-session';
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 /** بطاقة المنتج (النموذج الثالث): صورة على خلفية فاتحة + زر إضافة داكن + سعر واضح (بدون اسم المتجر — SH-01) */
 /** storeSlug: عند العرض داخل صفحة متجر، يُمرَّر لتظهر بيانات المتجر في صفحة المنتج */
 export function ProductCard({ p, priority, storeSlug }: { p: ProductCardData; priority?: boolean; storeSlug?: string }) {
+  const money = useMoney();
   const { add, busy } = useAddToCart();
   const { user } = useSession();
   const [added, setAdded] = useState(false);
@@ -67,12 +68,12 @@ export function ProductCard({ p, priority, storeSlug }: { p: ProductCardData; pr
       <div className="px-1.5 pb-1.5 pt-2.5">
         <h3 className="line-clamp-2 min-h-[2.6rem] text-[13px] leading-5 text-ink md:text-sm">{p.name}</h3>
         <div className="mt-1.5 flex items-center justify-between gap-2">
-          <span className="text-[15px] font-semibold text-ink md:text-base">{formatPrice(p.price)}</span>
+          <span className="text-[15px] font-semibold text-ink md:text-base">{money(p.price)}</span>
           {p.rating_count > 0 && (
             <span className="flex items-center gap-0.5 text-xs text-ink-soft"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />{Number(p.rating).toFixed(1)}</span>
           )}
         </div>
-        {p.original_price ? <span className="text-xs text-ink-muted line-through">{formatPrice(p.original_price)}</span> : <span className="block h-4" />}
+        {p.original_price ? <span className="text-xs text-ink-muted line-through">{money(p.original_price)}</span> : <span className="block h-4" />}
       </div>
     </Link>
   );

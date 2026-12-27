@@ -1,10 +1,10 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { FastLink as Link } from '@/components/ui/fast-link';
 import { Art } from '@/components/ui/art';
 import { getSupabase } from '@/lib/supabase/client';
-import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 export type Slide = { id: string; title: string; subtitle: string | null; link: string | null; theme: string; ends_at: string | null; image_url?: string | null; sponsored?: boolean; campaign_id?: string; price?: number | null };
@@ -79,11 +79,12 @@ export function PromoCarousel({ slides, look = 'split', compact }: { slides: Sli
 }
 
 function Card({ s, look, compact, first }: { s: Slide; look: BannerLook; compact?: boolean; first: boolean }) {
+  const money = useMoney();
   const t = THEMES[s.theme] ?? THEMES.teal;
   const size = compact ? 'h-[120px] md:h-[160px]' : 'h-[160px] sm:h-[210px] md:h-[280px]';
   const pad = compact ? 'p-4 md:px-7 md:py-5' : 'p-4 sm:p-7 md:p-10';
   const button = s.link && (
-    <span className={cn('mt-2.5 inline-flex h-9 w-fit items-center rounded-full bg-snow px-4 text-xs font-semibold sm:mt-4 sm:h-10 sm:px-5 sm:text-sm', compact && 'mt-2 h-8')} style={{ color: t.btn }}>{s.price ? `${formatPrice(s.price)} · تسوّق` : 'تسوّق الآن'}</span>
+    <span className={cn('mt-2.5 inline-flex h-9 w-fit items-center rounded-full bg-snow px-4 text-xs font-semibold sm:mt-4 sm:h-10 sm:px-5 sm:text-sm', compact && 'mt-2 h-8')} style={{ color: t.btn }}>{s.price ? `${money(s.price)} · تسوّق` : 'تسوّق الآن'}</span>
   );
   const text = (
     <>

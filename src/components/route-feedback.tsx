@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 
 /** بعد هذه المدة من الضغط يظهر هيكل الصفحة التالية بدل بقاء الصفحة القديمة جامدة */
 const SKELETON_AFTER = 120;
@@ -10,7 +10,7 @@ const GIVE_UP = 12_000;
  * استجابة فورية للضغط على أي رابط: شريط علوي في اللحظة نفسها، ثم هيكل الصفحة المطلوبة إن تأخر وصولها.
  */
 export function RouteFeedback() {
-  const path = usePathname();
+  const path = usePath();
   const [target, setTarget] = useState<string | null>(null);
   const [slow, setSlow] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);

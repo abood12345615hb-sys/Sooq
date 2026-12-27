@@ -1,17 +1,19 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
+import { useMoney } from '@/hooks/use-settings';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 import { ShoppingCart } from 'lucide-react';
 import { useCartStore } from '@/stores/cart-store';
 import { useSession } from '@/hooks/use-session';
-import { formatNumber, formatPrice } from '@/lib/format';
+import { formatNumber } from '@/lib/format';
 
 /** الصفحات التي يظهر فيها شريط السلة العائم (صفحة المنتج والسلة والدفع لها أزرارها) */
 const SHOW_ON = [/^\/$/, /^\/search/, /^\/c\//, /^\/s\//, /^\/categories/, /^\/stores/, /^\/trending/];
 
 export function CartFloat() {
-  const path = usePathname();
+  const money = useMoney();
+  const path = usePath();
   const count = useCartStore((s) => s.count);
   const guest = useCartStore((s) => s.guest);
   const visible = count > 0 && SHOW_ON.some((r) => r.test(path));
@@ -40,7 +42,7 @@ export function CartFloat() {
               <span className="block truncate text-xs text-white/75">{formatNumber(count)} {count === 1 ? 'منتج' : 'منتجات'} في سلتك<span className="hidden md:inline"> · الدفع مرة واحدة</span></span>
               {total === undefined
                 ? <span className="mt-1 block h-4 w-24 animate-pulse rounded bg-snow/15" />
-                : total !== null && <span className="block truncate text-base font-bold text-white"><span className="text-xs font-normal text-white/75">المجموع </span>{formatPrice(total)}</span>}
+                : total !== null && <span className="block truncate text-base font-bold text-white"><span className="text-xs font-normal text-white/75">المجموع </span>{money(total)}</span>}
             </p>
             <Link href="/cart" className="flex h-11 shrink-0 items-center rounded-2xl bg-brand-500 px-4 text-sm font-medium transition hover:bg-brand-400 md:h-12 md:px-6">عرض السلة</Link>
           </div>

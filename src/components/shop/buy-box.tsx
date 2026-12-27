@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 import { BadgeCheck, Bell, Clock, MessageCircle, Minus, Plus, ShoppingBag, Star, Store, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ProductDetail } from '@/lib/types';
@@ -33,7 +34,7 @@ export function BuyBox({ product, storeSlug }: { product: ProductDetail; storeSl
   const [qty, setQty] = useState(1);
   const { add, busy } = useAddToCart();
   const router = useRouter();
-  const path = usePathname();
+  const path = usePath();
   const [asking, setAsking] = useState(false);
   async function ask() {
     if (!user) { router.push(`/auth/login?next=${encodeURIComponent(path)}`); return; }

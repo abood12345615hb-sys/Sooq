@@ -4,7 +4,7 @@ import { Clock, ExternalLink, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
-import { usePayLabel, usePublicSettings } from '@/hooks/use-settings';
+import { usePayLabel, usePublicSettings, useMoney, Money } from '@/hooks/use-settings';
 import { formatDate, formatNumber, formatPrice } from '@/lib/format';
 import { GLOBAL_STATUS } from '@/lib/status';
 import { paymentWhatsAppLink, supportWhatsAppLink } from '@/lib/whatsapp';
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/misc';
 
 export default function GlobalOrderPage({ params }: { params: Promise<{ id: string }> }) {
+  const money = useMoney();
   const { id } = use(params);
   const sb = getSupabase();
   const { settings } = usePublicSettings();
@@ -53,8 +54,8 @@ export default function GlobalOrderPage({ params }: { params: Promise<{ id: stri
         <section className="card space-y-3 p-5">
           <h2 className="font-bold">السعر النهائي</h2>
           <div className="space-y-1.5 text-sm">
-            {cost.filter(([, v]) => v).map(([l, v]) => <div key={l} className="flex justify-between"><span className="text-ink-soft">{l}</span><b>{formatPrice(v!)}</b></div>)}
-            <div className="flex justify-between border-t border-slate-100 pt-2 text-base"><span className="font-bold">الإجمالي</span><b className="text-brand-700">{formatPrice(o.total)}</b></div>
+            {cost.filter(([, v]) => v).map(([l, v]) => <div key={l} className="flex justify-between"><span className="text-ink-soft">{l}</span><b>{money(v!)}</b></div>)}
+            <div className="flex justify-between border-t border-slate-100 pt-2 text-base"><span className="font-bold">الإجمالي</span><b className="text-brand-700"><Money value={o.total} showBase /></b></div>
           </div>
           <p className="text-xs text-ink-muted"><span dir="ltr">{o.foreign_total} {o.fx_currency}</span> بسعر صرف {formatNumber(o.fx_rate!)} ر.ي، والسعر ثابت بعد موافقتك.</p>
           <p className="flex items-center gap-2 text-sm"><Clock className="h-4 w-4 text-brand-600" /> المدة التقديرية {formatNumber(o.eta_min_days!)}–{formatNumber(o.eta_max_days!)} يومًا بعد الدفع</p>
@@ -66,7 +67,7 @@ export default function GlobalOrderPage({ params }: { params: Promise<{ id: stri
             <div className="space-y-2">
               <p className="text-sm font-semibold">اختر طريقة الدفع</p>
               <div className="grid grid-cols-2 gap-2">{methods.map((m) => <button key={m.key} aria-pressed={channel === m.key} onClick={() => setChannel(m.key)} className={cn('h-12 rounded-xl text-sm font-semibold ring-2', channel === m.key ? 'bg-brand-50 text-brand-700 ring-brand-500' : 'bg-white ring-slate-200')}>{m.label}</button>)}</div>
-              <Button className="w-full" size="lg" variant="accent" disabled={!channel} loading={busy === 'ok'} onClick={() => call('ok', 'global_accept', { p_order: o.id, p_total: o.total, p_channel: channel }, 'تمت الموافقة. أكمل التحويل الآن')}>أوافق على {formatPrice(o.total!)}</Button>
+              <Button className="w-full" size="lg" variant="accent" disabled={!channel} loading={busy === 'ok'} onClick={() => call('ok', 'global_accept', { p_order: o.id, p_total: o.total, p_channel: channel }, 'تمت الموافقة. أكمل التحويل الآن')}>أوافق على {money(o.total!)}</Button>
               <p className="text-center text-xs text-ink-muted">السعر صالح حتى {formatDate(o.quote_expires_at!)}</p>
             </div>
           ))}

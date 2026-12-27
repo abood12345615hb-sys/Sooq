@@ -7,8 +7,12 @@ export const THEMES: { v: ThemeChoice; l: string; page: string; card: string; ac
   { v: 'black', l: 'أسود هادئ', page: '#000000', card: '#212124', accent: '#4CC9CF' },
 ];
 
-/** يُنفَّذ قبل رسم الصفحة حتى لا تومض بيضاء */
-export const THEME_SCRIPT = `(function(){var a=window.__theme=function(v){var d=v==='teal'||v==='black',c=document.documentElement.classList;c.toggle('dark',d);c.toggle('black',v==='black');var t=document.querySelector('meta[name=theme-color]');if(t)t.content=v==='black'?'#151517':d?'#102526':'#079EA5'};try{a(localStorage.getItem('${THEME_KEY}'))}catch(e){}addEventListener('storage',function(e){if(e.key==='${THEME_KEY}')a(e.newValue)})})()`;
+/**
+ * يُنفَّذ قبل رسم الصفحة حتى لا تومض بيضاء.
+ * ويراقب كلاس الصفحة: إن اختلف نص الصفحة قبل اكتمال التشغيل (ترجمة المتصفح أو إضافة) يعيد React بناءها ويمسح الكلاس،
+ * فنعيد الوضع المختار فورًا قبل أن يُرسم أي شيء.
+ */
+export const THEME_SCRIPT = `(function(){var h=document.documentElement,cur=null;function on(v){var c=h.classList,d=v==='teal'||v==='black';if(c.contains('dark')!==d)c.toggle('dark',d);if(c.contains('black')!==(v==='black'))c.toggle('black',v==='black');return d}var a=window.__theme=function(v){cur=v;var d=on(v);var t=document.querySelector('meta[name=theme-color]');if(t)t.content=v==='black'?'#151517':d?'#102526':'#079EA5'};try{a(localStorage.getItem('${THEME_KEY}'))}catch(e){}new MutationObserver(function(){on(cur)}).observe(h,{attributes:true,attributeFilter:['class']});addEventListener('storage',function(e){if(e.key==='${THEME_KEY}')a(e.newValue)})})()`;
 
 export function readTheme(): ThemeChoice {
   if (typeof document === 'undefined') return 'light';

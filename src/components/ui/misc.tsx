@@ -1,8 +1,8 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import { useEffect } from 'react';
 import { Star, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatPrice } from '@/lib/format';
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('skeleton', className)} />;
@@ -23,10 +23,11 @@ export function Rating({ value, count, size = 'sm' }: { value: number; count?: n
 }
 
 export function Price({ value, original, className, big }: { value: number; original?: number | null; className?: string; big?: boolean }) {
+  const money = useMoney();
   return (
     <span className={cn('inline-flex flex-wrap items-baseline gap-x-2', className)}>
-      <span className={cn('font-extrabold text-ink', big ? 'text-3xl' : 'text-base')}>{formatPrice(value)}</span>
-      {original ? <span className={cn('text-ink-muted line-through', big ? 'text-base' : 'text-xs')}>{formatPrice(original)}</span> : null}
+      <span className={cn('font-extrabold text-ink', big ? 'text-3xl' : 'text-base')}>{money(value)}</span>
+      {original ? <span className={cn('text-ink-muted line-through', big ? 'text-base' : 'text-xs')}>{money(original)}</span> : null}
     </span>
   );
 }

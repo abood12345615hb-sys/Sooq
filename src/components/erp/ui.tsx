@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePath } from '@/hooks/use-path';
 import { AlertTriangle, CloudOff, Cloud, RefreshCw, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useErp } from '@/hooks/use-erp';
@@ -14,7 +14,7 @@ const TABS = [
 ];
 
 export function ErpTabs() {
-  const path = usePathname();
+  const path = usePath();
   return (
     <nav className="scrollbar-none mb-4 flex gap-1.5 overflow-x-auto print:hidden">
       {TABS.map((t) => (

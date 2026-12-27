@@ -7,6 +7,7 @@ import { errorMessage } from '@/lib/utils';
 import { phoneSchema } from '@/lib/validation';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/field';
+import { AppSection } from '@/components/app/app-section';
 import { PrivacySection } from '@/components/account/privacy-section';
 import { ThemeSection } from '@/components/ui/theme-picker';
 import { usePublicSettings, useCurrencyStore } from '@/hooks/use-settings';
@@ -28,6 +29,7 @@ export default function ProfilePage() {
   }
   return (
     <div className="space-y-4">
+    <AppSection />
     <ThemeSection />
     <PrivacySection />
     <div className="tile p-4 md:p-6">

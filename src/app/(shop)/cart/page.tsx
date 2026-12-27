@@ -1,4 +1,5 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { AlertTriangle, ArrowLeft, Package, ShoppingBag, Truck } from 'lucide-react';
@@ -8,7 +9,6 @@ import { useQuery } from '@/hooks/use-query';
 import { useCartStore } from '@/stores/cart-store';
 import { getSupabase } from '@/lib/supabase/client';
 import { fetchCart, updateCartItem } from '@/lib/api/cart';
-import { formatPrice } from '@/lib/format';
 import { errorMessage } from '@/lib/utils';
 import { ProductImage } from '@/components/shop/product-image';
 import { QtyStepper } from '@/components/shop/qty-stepper';
@@ -24,6 +24,7 @@ export default function CartPage() {
 }
 
 function GuestCart() {
+  const money = useMoney();
   const { guest, setGuestQty } = useCartStore();
   if (!guest.length) return <Empty />;
   const total = guest.reduce((s, g) => s + g.price * g.qty, 0);
@@ -37,13 +38,13 @@ function GuestCart() {
               <Link href={`/p/${g.slug}`} className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-slate-50"><ProductImage src={g.image} alt={g.name} sizes="80px" /></Link>
               <div className="flex flex-1 flex-col justify-between">
                 <Link href={`/p/${g.slug}`} className="line-clamp-2 text-sm font-semibold">{g.name}</Link>
-                <div className="flex items-center justify-between"><QtyStepper qty={g.qty} onChange={(q) => setGuestQty(g.offer_id, q)} /><b>{formatPrice(g.price * g.qty)}</b></div>
+                <div className="flex items-center justify-between"><QtyStepper qty={g.qty} onChange={(q) => setGuestQty(g.offer_id, q)} /><b>{money(g.price * g.qty)}</b></div>
               </div>
             </div>
           ))}
         </div>
         <div className="card h-fit space-y-4 p-5">
-          <div className="flex justify-between"><span className="text-ink-soft">المجموع التقريبي</span><b className="text-xl">{formatPrice(total)}</b></div>
+          <div className="flex justify-between"><span className="text-ink-soft">المجموع التقريبي</span><b className="text-xl">{money(total)}</b></div>
           <p className="text-xs text-ink-muted">الأسعار النهائية والشحن تُحسب من الخادم عند إتمام الطلب.</p>
           <Link href="/auth/login?next=/checkout"><Button className="w-full" size="lg">سجّل الدخول لإتمام الطلب</Button></Link>
         </div>
@@ -53,6 +54,7 @@ function GuestCart() {
 }
 
 function ServerCart() {
+  const money = useMoney();
   const sb = getSupabase();
   const [coupon, setCoupon] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -86,7 +88,7 @@ function ServerCart() {
           <div className="card overflow-hidden">
               <div className="flex items-center justify-between bg-gradient-to-l from-brand-50 to-white px-4 py-3">
                 <span className="flex items-center gap-2 font-bold"><Package className="h-4 w-4 text-brand-600" /> منتجاتك</span>
-                <span className="flex items-center gap-1 text-xs text-ink-soft"><Truck className="h-3.5 w-3.5" /> {cart.totals.shipping > 0 ? `التوصيل ${formatPrice(cart.totals.shipping)}` : 'توصيل مجاني'}</span>
+                <span className="flex items-center gap-1 text-xs text-ink-soft"><Truck className="h-3.5 w-3.5" /> {cart.totals.shipping > 0 ? `التوصيل ${money(cart.totals.shipping)}` : 'توصيل مجاني'}</span>
               </div>
               <div className="divide-y divide-slate-100">
                 {cart.items.map((i) => (
@@ -101,8 +103,8 @@ function ServerCart() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <QtyStepper qty={i.qty} max={Math.max(i.available, 1)} disabled={busy === i.offer_id} onChange={(q) => changeQty(i.offer_id, q)} />
                         <div className="text-left">
-                          <p className="font-extrabold">{formatPrice(i.line_total)}</p>
-                          {i.unit_discount > 0 && <p className="text-xs text-ink-muted line-through">{formatPrice(i.unit_price * i.qty)}</p>}
+                          <p className="font-extrabold">{money(i.line_total)}</p>
+                          {i.unit_discount > 0 && <p className="text-xs text-ink-muted line-through">{money(i.unit_price * i.qty)}</p>}
                         </div>
                       </div>
                     </div>
@@ -114,7 +116,7 @@ function ServerCart() {
         <div className="space-y-4 lg:sticky lg:top-24 lg:h-fit">
           <div className="card p-5"><CouponInput value={coupon} message={cart.coupon?.message} valid={cart.coupon?.valid} onApply={setCoupon} /></div>
           <OrderSummary cart={cart}>
-            {cart.free_shipping_min > 0 && <p className="rounded-xl bg-brand-50 p-3 text-xs text-brand-800">🚚 شحن مجاني للطلبات فوق {formatPrice(cart.free_shipping_min)}</p>}
+            {cart.free_shipping_min > 0 && <p className="rounded-xl bg-brand-50 p-3 text-xs text-brand-800">🚚 شحن مجاني للطلبات فوق {money(cart.free_shipping_min)}</p>}
             <Link href={`/checkout${coupon ? `?coupon=${coupon}` : ''}`} aria-disabled={cart.has_issues}>
               <Button className="w-full" size="lg" disabled={cart.has_issues}>متابعة الدفع <ArrowLeft className="h-4 w-4" /></Button>
             </Link>

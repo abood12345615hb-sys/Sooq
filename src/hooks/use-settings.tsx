@@ -109,3 +109,9 @@ export function Money({ value, className, showBase }: { value: number | string |
     </span>
   );
 }
+
+/** المبلغ المستحق فعلًا بالريال اليمني، يظهر تحت الإجمالي عند العرض بعملة أخرى */
+export function PaidInYer({ value }: { value: number | string | null | undefined }) {
+  const code = useCurrencyStore((s) => s.code);
+  return code === 'YER' ? null : <span className="block text-xs font-medium text-ink-muted">تدفع {formatPrice(value)}</span>;
+}

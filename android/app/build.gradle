@@ -1,0 +1,52 @@
+plugins { id 'com.android.application' }
+
+// رقم النسخة والتوقيع يأتيان من بيئة البناء (GitHub Actions). لا يوجد أي مفتاح داخل المستودع
+def code = (System.getenv('APP_VERSION_CODE') ?: '1') as Integer
+def ver = System.getenv('APP_VERSION_NAME') ?: '1.0.0'
+def host = 'sooq-tau.vercel.app'
+def keyFile = System.getenv('SIGNING_KEY_FILE')
+
+android {
+    namespace = 'com.suoqi.app'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'com.suoqi.app'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = code
+        versionName = ver
+        androidResources.localeFilters += ['ar', 'en']
+        manifestPlaceholders = [host: host]
+        resValue 'string', 'launch_url', "https://${host}/?source=app&v=${code}"
+        resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${host}\\\"}}]"
+    }
+    signingConfigs {
+        release {
+            if (keyFile) {
+                storeFile = file(keyFile)
+                storePassword = System.getenv('SIGNING_PASSWORD')
+                keyAlias = 'suoqi'
+                keyPassword = System.getenv('SIGNING_PASSWORD')
+                enableV2Signing = true; enableV3Signing = true
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig = signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    dependenciesInfo { includeInApk = false; includeInBundle = false }
+    packaging { resources { excludes += ['META-INF/*.version', 'META-INF/*.kotlin_module', 'kotlin/**', 'DebugProbesKt.bin', 'META-INF/**/LICENSE*'] } }
+}
+
+// نسخة نهائية بلا توقيع لا فائدة منها: نوقف البناء بدل إنتاج ملف لا يُثبَّت
+tasks.matching { it.name == 'assembleRelease' || it.name == 'bundleRelease' }.configureEach {
+    doFirst { if (!keyFile) throw new GradleException('مفتاح التوقيع غير موجود (SIGNING_KEY_FILE)') }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

@@ -1,15 +1,17 @@
 'use client';
+import { useMoney } from '@/hooks/use-settings';
 import Link from 'next/link';
 import { ChevronLeft, Package } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
-import { formatDate, formatNumber, formatPrice } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 import { ORDER_STATUS } from '@/lib/status';
 import { StatusBadge } from '@/components/ui/badge';
 import { EmptyState, Skeleton } from '@/components/ui/misc';
 import { Button } from '@/components/ui/button';
 
 export default function OrdersPage() {
+  const money = useMoney();
   const { data, loading } = useQuery(async () => {
     const { data, error } = await getSupabase().from('orders')
       .select('id,order_no,status,grand_total,created_at,order_items(image_url)')
@@ -36,7 +38,7 @@ export default function OrdersPage() {
             <div className="flex flex-wrap items-center gap-2"><b dir="ltr">{o.order_no}</b><StatusBadge map={ORDER_STATUS} value={o.status} /></div>
             <p className="mt-1 text-xs text-ink-muted">{formatDate(o.created_at)} · {formatNumber((o.order_items as unknown[]).length)} {(o.order_items as unknown[]).length === 1 ? 'منتج' : 'منتجات'}</p>
           </div>
-          <div className="text-left"><b>{formatPrice(o.grand_total)}</b><ChevronLeft className="mr-auto mt-1 h-4 w-4 text-ink-muted transition group-hover:-translate-x-1" /></div>
+          <div className="text-left"><b>{money(o.grand_total)}</b><ChevronLeft className="mr-auto mt-1 h-4 w-4 text-ink-muted transition group-hover:-translate-x-1" /></div>
         </Link>
       ))}
     </div>
