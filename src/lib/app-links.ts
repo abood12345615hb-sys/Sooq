@@ -22,3 +22,7 @@ export function linksTag(l: AppLinks) {
   for (const c of `${l.play}|${l.appstore}|${l.external}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(36);
 }
+
+// هنا لا في ملف «use client»: تستدعيهما صفحة التنزيل على الخادم أيضًا
+export const sizeText = (b: number) => `${(b / 1048576).toFixed(1)} ميجابايت`;
+export const dateText = (d: string) => (d ? new Intl.DateTimeFormat('ar-YE-u-nu-latn', { dateStyle: 'medium', timeZone: 'Asia/Aden' }).format(new Date(d)) : '');

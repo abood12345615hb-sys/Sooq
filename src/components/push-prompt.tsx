@@ -46,7 +46,7 @@ export function PushPrompt() {
     return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [loading, uid]);
 
-  if (!show || pathname?.startsWith('/auth')) return null;
+  if (!show || /^\/(auth|download|get)(\/|$)/.test(pathname)) return null;
 
   function later() {
     try { localStorage.setItem(SNOOZE_KEY, String(Date.now())); } catch { /* ignore */ }

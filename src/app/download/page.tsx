@@ -4,7 +4,8 @@ import { ArrowRight, BellRing, Camera, Moon, PackageCheck, ShieldCheck } from 'l
 import { getAppInfo } from '@/lib/app-release';
 import { LogoImage } from '@/components/shop/logo';
 import { NIGHT, PhoneStage } from '@/components/app/hero';
-import { dateText, DownloadOptions, sizeText } from '@/components/app/download-options';
+import { DownloadOptions } from '@/components/app/download-options';
+import { dateText, sizeText } from '@/lib/app-links';
 import { QrCode } from '@/components/app/qr';
 
 export const metadata: Metadata = {
@@ -33,7 +34,7 @@ export default async function DownloadPage({ searchParams }: { searchParams: Pro
           <div className="grid items-center gap-8 pb-0 pt-4 lg:grid-cols-2 lg:gap-12 lg:pt-8">
             <div className="text-center lg:pb-16 lg:text-right">
               <h1 className="text-[2.6rem] font-extrabold leading-[1.2] md:text-6xl md:leading-[1.15]">السوق كله<br /><span className="text-accent-400">في جيبك</span></h1>
-              <p className="mx-auto mt-4 max-w-md text-base leading-8 text-white/75 lg:mx-0 lg:text-lg">متاجر اليمن وعروضها وطلباتك في تطبيق واحد{r ? ` لا يتجاوز ${sizeText(r.size)}` : ''}.</p>
+              <p className="mx-auto mt-4 max-w-md text-base leading-8 text-white/75 lg:mx-0 lg:text-lg">متاجر اليمن وعروضها وطلباتك في تطبيق واحد{r ? ` حجمه ${sizeText(r.size)}` : ''}.</p>
               <div className="mx-auto mt-7 max-w-md lg:mx-0"><DownloadOptions info={info} main iosOpen={q.ios === '1'} /></div>
               {r && <p className="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm text-white/60 lg:justify-start"><span>النسخة <b dir="ltr" className="text-white">{r.version}</b></span><span aria-hidden>·</span><span>{sizeText(r.size)}</span><span aria-hidden>·</span><span>{dateText(r.date)}</span></p>}
             </div>

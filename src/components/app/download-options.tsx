@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUpLeft, Check, Download, Globe, Share, SquarePlus, X } from 'lucide-react';
 import { cached } from '@/lib/client-cache';
 import { device, type Device } from '@/lib/app-device';
-import type { AppInfo } from '@/lib/app-links';
+import { sizeText, type AppInfo } from '@/lib/app-links';
 import { cn } from '@/lib/utils';
 
 export const loadAppInfo = () => cached<AppInfo>('app-info', 60_000, async () => {
@@ -16,8 +16,6 @@ export function useDevice() {
   useEffect(() => setD(device()), []);
   return d;
 }
-export const sizeText = (b: number) => `${(b / 1048576).toFixed(1)} ميجابايت`;
-export const dateText = (d: string) => (d ? new Intl.DateTimeFormat('ar-YE-u-nu-latn', { dateStyle: 'medium', timeZone: 'Asia/Aden' }).format(new Date(d)) : '');
 
 export function AndroidIcon({ className }: { className?: string }) {
   return <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden><path d="M7.2 5.3 6 3.3a.5.5 0 0 1 .86-.5l1.23 2.06A8.6 8.6 0 0 1 12 4c1.42 0 2.75.31 3.92.86l1.22-2.06a.5.5 0 1 1 .86.5l-1.19 2A7.6 7.6 0 0 1 20.5 12h-17A7.6 7.6 0 0 1 7.2 5.3ZM8.5 9.4a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm7 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM3.5 13.5h17V18a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-4.500Z" /></svg>;

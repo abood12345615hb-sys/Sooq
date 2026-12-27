@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { appInstalled, insideApp, installedCode } from '@/lib/app-device';
 import { env } from '@/lib/env';
-import type { AppInfo } from '@/lib/app-links';
+import { sizeText, type AppInfo } from '@/lib/app-links';
 import { usePath } from '@/hooks/use-path';
 import { LogoImage } from '@/components/shop/logo';
-import { DownloadOptions, loadAppInfo, sizeText } from './download-options';
+import { DownloadOptions, loadAppInfo } from './download-options';
 import { NIGHT, PhoneStage } from './hero';
 import { QrCode } from './qr';
 
