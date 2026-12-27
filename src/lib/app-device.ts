@@ -18,3 +18,11 @@ export function installedCode(): number | null {
 export function insideApp() {
   return installedCode() !== null || matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 }
+/** هل تطبيق سوقي مثبّت على هذا الجهاز؟ (Chrome على أندرويد يجيب بعد التحقق من ارتباط التطبيق بالموقع؛ الآيفون لا يتيح معرفة ذلك) */
+export async function appInstalled(): Promise<boolean> {
+  const n = navigator as { getInstalledRelatedApps?: () => Promise<unknown[]> };
+  if (!n.getInstalledRelatedApps) return false;
+  try {
+    return await Promise.race([n.getInstalledRelatedApps().then((l) => l.length > 0), new Promise<boolean>((r) => setTimeout(() => r(false), 1500))]);
+  } catch { return false; }
+}

@@ -34,8 +34,8 @@ export function DownloadOptions({ info, main, iosOpen, dark }: { info: AppInfo; 
   const [sheet, setSheet] = useState<Sheet>(null);
   useEffect(() => { if (iosOpen) setSheet('ios'); }, [iosOpen]);
   const { links, release } = info;
-  const canAndroid = !!(links.play || release || links.external);
-  const direct = !links.play && !!release;
+  const canAndroid = !!(info.pending || links.play || release || links.external);
+  const direct = !links.play && (!!release || !!info.pending);
 
   const android = {
     key: 'android', href: canAndroid ? '/get/android' : undefined, icon: <AndroidIcon className="h-6 w-6" />, title: 'أندرويد',

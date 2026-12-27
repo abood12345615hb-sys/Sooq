@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { env } from '@/lib/env';
 
 /** بيان تطبيق الويب — يستخدمه المتصفح للتثبيت وPWABuilder لتوليد تطبيق أندرويد */
 export default function manifest(): MetadataRoute.Manifest {
@@ -15,6 +16,9 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait',
     background_color: '#ffffff',
     theme_color: '#079EA5',
+    // يتيح للموقع معرفة أن تطبيق أندرويد مثبّت فلا يعرض تنزيله
+    prefer_related_applications: false,
+    related_applications: [{ platform: 'play', id: 'com.suoqi.app', url: 'https://play.google.com/store/apps/details?id=com.suoqi.app' }, { platform: 'webapp', url: `${env.siteUrl}/manifest.webmanifest` }],
     categories: ['shopping', 'business', 'lifestyle'],
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

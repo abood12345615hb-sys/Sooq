@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Sparkles, X } from 'lucide-react';
-import { device, insideApp, installedCode } from '@/lib/app-device';
+import { appInstalled, insideApp, installedCode } from '@/lib/app-device';
+import { env } from '@/lib/env';
 import type { AppInfo } from '@/lib/app-links';
 import { usePath } from '@/hooks/use-path';
 import { LogoImage } from '@/components/shop/logo';
@@ -10,9 +11,8 @@ import { DownloadOptions, loadAppInfo, sizeText } from './download-options';
 import { NIGHT, PhoneStage } from './hero';
 import { QrCode } from './qr';
 
-const KEY = 'sawqy-app-intro';
-const REST = 7 * 864e5; // بعد الإغلاق لا تعود قبل أسبوع
 const UPD = 'sawqy-app-update';
+let asked = false; // مرة عند كل فتح للموقع، لا عند كل عودة إلى الرئيسية أثناء التصفح
 
 /** شاشة التطبيق عند فتح الموقع، وبطاقة «تحديث جديد» داخل التطبيق نفسه */
 export function AppIntro() {
@@ -21,26 +21,28 @@ export function AppIntro() {
   const [mode, setMode] = useState<'intro' | 'update' | null>(null);
 
   useEffect(() => {
-    if (path !== '/') return;
+    if (path !== '/' || asked) return;
     const code = installedCode();
-    if (code === null) {
-      let last = 0;
-      try { last = Number(localStorage.getItem(KEY)) || 0; } catch { return; }
-      if (insideApp() || Date.now() - last < REST) return;
-    }
+    if (code === null && insideApp()) return;
     let live = true;
-    const t = setTimeout(() => loadAppInfo().then((i) => {
-      if (!live) return;
-      if (code !== null) {
-        let skip = 0;
-        try { skip = Number(sessionStorage.getItem(UPD)) || 0; } catch { /* لا شيء */ }
-        if (!i.release || i.release.code <= code || skip >= i.release.code) return;
-        setInfo(i); setMode('update');
-      } else if (device() === 'ios' || i.release || i.links.play || i.links.external) { // لا نعرض زرًا بلا ملف وراءه
-        document.body.dataset.intro = '1'; setInfo(i); setMode('intro');
+    (async () => {
+      if (code === null) {
+        if (await appInstalled()) { asked = true; return; }
+        if (!live) return;
+        // تظهر فورًا ولا تنتظر الشبكة؛ الحجم ورقم النسخة يُكمَلان عند وصولهما
+        asked = true;
+        document.body.dataset.intro = '1';
+        setInfo({ links: { play: '', appstore: '', external: '' }, release: null, qr: `${env.siteUrl}/get`, pending: true }); setMode('intro');
+        loadAppInfo().then(setInfo).catch(() => {});
+        return;
       }
-    }).catch(() => {}), 900);
-    return () => { live = false; clearTimeout(t); };
+      const i = await loadAppInfo();
+      let skip = 0;
+      try { skip = Number(sessionStorage.getItem(UPD)) || 0; } catch { /* لا شيء */ }
+      if (!live || !i.release || i.release.code <= code || skip >= i.release.code) return;
+      setInfo(i); setMode('update');
+    })().catch(() => {});
+    return () => { live = false; };
   }, [path]);
 
   useEffect(() => {
@@ -52,7 +54,6 @@ export function AppIntro() {
   }, [mode]);
 
   function close() {
-    try { localStorage.setItem(KEY, String(Date.now())); } catch { /* التخزين غير متاح */ }
     delete document.body.dataset.intro;
     setMode(null);
   }

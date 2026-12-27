@@ -1,7 +1,8 @@
 /** روابط التطبيقات التي تضبطها الإدارة (public_app_links) وآخر إصدار منشور من GitHub */
 export type AppLinks = { play: string; appstore: string; external: string };
 export type AppRelease = { version: string; code: number; size: number; sha256: string; date: string; notes: string };
-export type AppInfo = { links: AppLinks; release: AppRelease | null; qr: string };
+/** pending: لم تصل البيانات بعد؛ الزر يعمل لأن الخادم هو من يحدد الوجهة */
+export type AppInfo = { links: AppLinks; release: AppRelease | null; qr: string; pending?: boolean };
 
 export const LINK_RULES = {
   play: /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[A-Za-z0-9._]{3,150}(&[A-Za-z0-9_=&.%-]{0,200})?$/,
