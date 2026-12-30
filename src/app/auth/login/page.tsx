@@ -8,6 +8,7 @@ import { getSupabase } from '@/lib/supabase/client';
 import { verifyAnyAuthenticator } from '@/lib/mfa';
 import { loginSchema, firstError } from '@/lib/validation';
 import { authRedirect, errorMessage, safeNext } from '@/lib/utils';
+import { ConfirmCode } from '@/components/auth/confirm-code';
 import { GoogleButton } from '@/components/auth/google-button';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
@@ -30,7 +31,7 @@ function LoginForm() {
     setLoading(true);
     try {
       const { error } = await getSupabase().auth.resend({ type: 'signup', email: form.email.trim(), options: { emailRedirectTo: authRedirect(next) } });
-      if (error) setError(errorMessage(error)); else { toast.success('أُعيد إرسال رابط التفعيل إلى بريدك'); setUnconfirmed(false); }
+      if (error) setError(errorMessage(error)); else { toast.success('أُعيد إرسال رسالة التفعيل إلى بريدك'); }
     } finally { setLoading(false); }
   }
 
@@ -112,7 +113,8 @@ function LoginForm() {
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
       {linkError && !error && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">انتهت صلاحية الرابط أو فُتح من متصفح آخر. إن كنت أكّدت بريدك فسجّل الدخول مباشرة، وإلا أعد طلب رابط جديد.</p>}
       {googleError && !error && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">لم يكتمل الدخول بحساب Google. حاول مرة أخرى أو ادخل بالبريد.</p>}
-      {unconfirmed && <button type="button" onClick={resend} disabled={loading} className="w-full rounded-xl border border-brand-200 p-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50">إعادة إرسال رابط التفعيل</button>}
+      {unconfirmed && <button type="button" onClick={resend} disabled={loading} className="w-full rounded-xl border border-brand-200 p-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50">إعادة إرسال رسالة التفعيل</button>}
+      {unconfirmed && <div className="space-y-3 rounded-2xl bg-mist p-4"><p className="text-sm leading-6 text-ink-soft">اكتب رمز التفعيل من رسالة «سوقي». إن لم تجدها في الوارد فابحث في مجلد Spam.</p><ConfirmCode email={form.email} onDone={() => { toast.success('تم تفعيل حسابك، أهلًا بك'); router.replace(next); router.refresh(); }} /></div>}
       <Button className="h-14 w-full rounded-2xl text-base" variant="accent" loading={loading}>تسجيل الدخول</Button>
       <div className="flex items-center gap-3 text-xs text-ink-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">أو</div>
       <Link href={`/auth/register?next=${encodeURIComponent(next)}`} className="flex h-14 items-center justify-center rounded-2xl bg-mist text-sm font-medium text-ink transition hover:bg-brand-50">إنشاء حساب جديد</Link>
