@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Camera, Moon, PackageCheck, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowRight, BellRing, Camera, Moon, PackageCheck, ShieldCheck } from 'lucide-react';
 import { getAppInfo } from '@/lib/app-release';
 import { LogoImage } from '@/components/shop/logo';
 import { NIGHT, PhoneStage } from '@/components/app/hero';
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const FEATURES = [
-  { i: <Smartphone />, t: 'نافذة مستقلة', d: 'يفتح من شاشتك مباشرة بلا شريط متصفح ولا عنوان.', c: '#FF7916' },
+  { i: <BellRing />, t: 'إشعارات الطلبات', d: 'تعرف متى خرج طلبك ومتى وصل، حتى والتطبيق مغلق.', c: '#FF7916' },
   { i: <Camera />, t: 'ابحث بالصورة', d: 'صوّر المنتج ونعرض لك ما يشبهه في المتاجر.', c: '#079EA5' },
   { i: <PackageCheck />, t: 'متابعة الطلب', d: 'من تأكيد المتجر حتى باب بيتك.', c: '#7C3AED' },
   { i: <Moon />, t: 'وضعان داكنان', d: 'ليل فيروزي أو أسود هادئ، ويبقى اختيارك محفوظًا.', c: '#2563EB' },

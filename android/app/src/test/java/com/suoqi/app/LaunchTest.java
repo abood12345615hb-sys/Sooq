@@ -60,4 +60,24 @@ public class LaunchTest {
         assertTrue(leaves(w, "file:///data/data/com.suoqi.app/"));
         assertNull(shadowOf(a).getNextStartedActivity());
     }
+    @Test public void notificationShowsAndOpensItsPage() throws Exception {
+        MainActivity a = open(new Intent(Intent.ACTION_MAIN));
+        shadowOf(a.getApplication()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS);
+        android.app.NotificationManager m = a.getSystemService(android.app.NotificationManager.class);
+        shadowOf(m).setNotificationsEnabled(true);
+        assertTrue(InboxJob.handle(a, "{\"known\":true,\"items\":[{\"id\":\"1\",\"title\":\"وصل طلبك\",\"body\":null,\"link\":\"/account/orders\"},{\"id\":\"2\",\"title\":\"ب\",\"body\":\"نص\",\"link\":\"//evil.com\"}]}"));
+        assertEquals(2, shadowOf(m).size());
+        Intent tap = shadowOf(shadowOf(m).getNotification("1".hashCode()).contentIntent).getSavedIntent();
+        assertEquals("https://sooq-tau.vercel.app/account/orders", shadowOf(web(open(tap))).getLastLoadedUrl());
+        assertNull(shadowOf(shadowOf(m).getNotification("2".hashCode()).contentIntent).getSavedIntent().getStringExtra("link"));
+        assertFalse(InboxJob.handle(a, "{\"known\":false,\"items\":[]}"));
+    }
+    @Test public void deviceTokenIsRandomAndStable() {
+        MainActivity a = open(new Intent(Intent.ACTION_MAIN));
+        String d = Notify.device(a);
+        assertTrue(d.matches("[0-9a-f]{64}")); assertEquals(d, Notify.device(a));
+        Notify.forgetDevice(a); assertFalse(d.equals(Notify.device(a)));
+        InboxJob.schedule(a); assertEquals(1, a.getSystemService(android.app.job.JobScheduler.class).getAllPendingJobs().size());
+        InboxJob.cancel(a); assertEquals(0, a.getSystemService(android.app.job.JobScheduler.class).getAllPendingJobs().size());
+    }
 }

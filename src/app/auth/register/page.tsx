@@ -1,21 +1,52 @@
 'use client';
 import Link from 'next/link';
-import { Suspense, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { MailCheck } from 'lucide-react';
+import { ArrowRight, MailCheck, ShoppingBag, Store } from 'lucide-react';
+import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { registerSchema, firstError } from '@/lib/validation';
-import { authRedirect, errorMessage, safeNext } from '@/lib/utils';
+import { authRedirect, cn, errorMessage, safeNext } from '@/lib/utils';
+import { SellerPlans } from '@/components/auth/seller-plans';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 
 function RegisterForm() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get('next'));
+  const params = useSearchParams();
+  const [seller, setSeller] = useState(params.get('type') === 'seller');
+  const [step, setStep] = useState<'plan' | 'account'>('plan');
+  const [plan, setPlan] = useState('');
+  // التاجر ينتقل بعد التفعيل إلى بيانات متجره ومعه ما اختاره
+  const next = seller ? `/sell?plan=${plan || 'commission'}` : safeNext(params.get('next'));
   const [form, setForm] = useState({ full_name: '', email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const checking = useRef(false);
+
+  /** رابط التفعيل قد يُفتح في متصفح آخر (خصوصًا من داخل التطبيق)، فندخل هنا بعد التفعيل دون كتابة البيانات ثانية */
+  const enter = useCallback(async (quiet: boolean) => {
+    if (checking.current) return;
+    checking.current = true; if (!quiet) setLoading(true);
+    try {
+      const { error } = await getSupabase().auth.signInWithPassword({ email: form.email.trim(), password: form.password });
+      if (!error) { toast.success('تم تفعيل حسابك، أهلًا بك'); router.replace(next); router.refresh(); return; }
+      if (!quiet) toast.error(/not confirmed/i.test(error.message) ? 'لم يُفعَّل الحساب بعد. افتح الرابط في بريدك أولًا' : errorMessage(error));
+    } catch (e) { if (!quiet) toast.error(errorMessage(e)); }
+    finally { checking.current = false; setLoading(false); }
+  }, [form.email, form.password, next, router]);
+  useEffect(() => {
+    if (!sent) return;
+    let last = 0;
+    const back = () => { if (document.visibilityState === 'visible' && Date.now() - last > 8000) { last = Date.now(); enter(true); } };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [sent, enter]);
+  async function resend() {
+    const { error } = await getSupabase().auth.resend({ type: 'signup', email: form.email.trim(), options: { emailRedirectTo: authRedirect(next) } });
+    if (error) toast.error(errorMessage(error)); else toast.success('أُعيد إرسال رابط التفعيل');
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,20 +75,34 @@ function RegisterForm() {
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-glow"><MailCheck className="h-10 w-10" /></div>
         <h1 className="mt-6 text-2xl font-extrabold">تحقق من بريدك</h1>
         <p className="mt-2 text-ink-soft">أرسلنا رابط التفعيل إلى <b dir="ltr">{form.email}</b></p>
-        <p className="mt-1 text-sm text-ink-muted">لم تصلك؟ تفقد مجلد الرسائل غير المرغوب فيها (Spam)، وافتح الرابط من نفس المتصفح.</p>
-        <Link href="/auth/login" className="mt-6 inline-block font-bold text-brand-600">العودة لتسجيل الدخول</Link>
+        <p className="mt-1 text-sm text-ink-muted">افتح الرابط ثم ارجع إلى هنا. لم تصلك؟ تفقد مجلد الرسائل غير المرغوب فيها (Spam).</p>
+        <Button className="mt-6 h-14 w-full rounded-2xl text-base" loading={loading} onClick={() => enter(false)}>فعّلت حسابي، متابعة</Button>
+        <div className="mt-4 flex justify-center gap-6 text-sm font-bold text-brand-600"><button onClick={resend} className="py-2">إعادة الإرسال</button><button onClick={() => setSent(false)} className="py-2">تعديل البريد</button></div>
       </div>
     );
   }
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
-      <div><h1 className="text-[28px] font-bold md:text-4xl">إنشاء حساب</h1><p className="mt-2 text-ink-soft">حساب واحد لكل متاجر سوقي. يستغرق دقيقة.</p></div>
+      <div><h1 className="text-[28px] font-bold md:text-4xl">{seller ? 'إنشاء حساب تاجر' : 'إنشاء حساب'}</h1><p className="mt-2 text-ink-soft">{!seller ? 'حساب واحد لكل متاجر سوقي. يستغرق دقيقة.' : step === 'plan' ? 'اختر النظام المناسب لمتجرك.' : 'بياناتك أولًا، ثم بيانات المتجر بعد تفعيل البريد.'}</p></div>
+      <div role="tablist" aria-label="نوع الحساب" className="grid grid-cols-2 gap-1 rounded-2xl bg-mist p-1">
+        {([[false, 'عميل', <ShoppingBag key="i" />], [true, 'تاجر', <Store key="i" />]] as const).map(([v, l, i]) => (
+          <button key={l} type="button" role="tab" aria-selected={seller === v} onClick={() => { setSeller(v); setStep('plan'); setError(null); }} className={cn('flex h-12 items-center justify-center gap-2 rounded-xl font-bold transition [&>svg]:h-5 [&>svg]:w-5', seller === v ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-soft')}>{i}{l}</button>
+        ))}
+      </div>
+      {seller && step === 'plan' ? (
+        <>
+          <SellerPlans value={plan} onChange={setPlan} />
+          <Button type="button" className="h-14 w-full rounded-2xl text-base" variant="accent" disabled={!plan} onClick={() => setStep('account')}>متابعة</Button>
+        </>
+      ) : <>
+      {seller && <button type="button" onClick={() => setStep('plan')} className="flex items-center gap-1.5 text-sm font-bold text-brand-600"><ArrowRight className="h-4 w-4" />تغيير النظام المختار</button>}
       <Field label="الاسم الكامل"><Input autoComplete="name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
       <Field label="البريد الإلكتروني"><Input type="email" autoComplete="email" dir="ltr" className="text-left" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
       <Field label="كلمة المرور" hint="8 أحرف على الأقل"><Input type="password" autoComplete="new-password" dir="ltr" className="text-left" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
-      <Button className="h-14 w-full rounded-2xl text-base" variant="accent" loading={loading}>إنشاء الحساب</Button>
+      <Button className="h-14 w-full rounded-2xl text-base" variant="accent" loading={loading}>{seller ? 'إنشاء حساب التاجر' : 'إنشاء الحساب'}</Button>
+      </>}
       <p className="text-center text-sm text-ink-soft">لديك حساب؟ <Link href="/auth/login" className="font-bold text-brand-600">سجّل الدخول</Link></p>
     </form>
   );

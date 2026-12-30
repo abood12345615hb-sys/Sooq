@@ -5,6 +5,10 @@ def code = (System.getenv('APP_VERSION_CODE') ?: '1') as Integer
 def ver = System.getenv('APP_VERSION_NAME') ?: '1.0.0'
 def host = 'sooq-tau.vercel.app'
 def keyFile = System.getenv('SIGNING_KEY_FILE')
+// ضع google-services.json بجوار هذا الملف فتصل الإشعارات فورًا عبر Firebase. من دونه يسأل التطبيق الخادم دوريًا
+def gs = file('google-services.json').exists() ? new groovy.json.JsonSlurper().parse(file('google-services.json')) : null
+def fb = gs?.client?.find { it.client_info.android_client_info?.package_name == 'com.suoqi.app' }
+if (gs && !fb) throw new GradleException('google-services.json ليس لحزمة com.suoqi.app')
 
 android {
     namespace = 'com.suoqi.app'
@@ -18,8 +22,15 @@ android {
         androidResources.localeFilters += ['ar', 'en']
         manifestPlaceholders = [host: host]
         resValue 'string', 'launch_url', "https://${host}/?source=app&v=${code}"
+        if (fb) {
+            resValue 'string', 'google_app_id', fb.client_info.mobilesdk_app_id
+            resValue 'string', 'google_api_key', fb.api_key[0].current_key
+            resValue 'string', 'gcm_defaultSenderId', gs.project_info.project_number
+            resValue 'string', 'project_id', gs.project_info.project_id
+        }
         resValue 'string', 'asset_statements', "[{\\\"relation\\\":[\\\"delegate_permission/common.handle_all_urls\\\"],\\\"target\\\":{\\\"namespace\\\":\\\"web\\\",\\\"site\\\":\\\"https://${host}\\\"}}]"
     }
+    sourceSets { main { java.srcDir fb ? 'src/fcm/java' : 'src/nofcm/java' }; if (fb) release { manifest.srcFile 'src/fcm/AndroidManifest.xml' } }
     buildFeatures { buildConfig = true; resValues = true }
     signingConfigs {
         release {
@@ -53,6 +64,7 @@ tasks.matching { it.name == 'assembleRelease' || it.name == 'bundleRelease' }.co
 
 dependencies {
     implementation 'androidx.core:core:1.17.0'
+    if (fb) { implementation platform('com.google.firebase:firebase-bom:34.0.0'); implementation 'com.google.firebase:firebase-messaging' }
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.16'
 }

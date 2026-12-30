@@ -1,10 +1,16 @@
 'use client';
 import { getSupabase } from '@/lib/supabase/client';
 import { loadPublicSettings } from '@/hooks/use-settings';
+import { askNativePush, nativePush } from '@/lib/native-app';
+import { errorMessage } from '@/lib/utils';
 
 
+/** حالة الإذن في التطبيق أو المتصفح */
+export function pushPermission(): 'granted' | 'denied' | 'default' {
+  return nativePush()?.pushState?.() ?? (typeof Notification !== 'undefined' ? Notification.permission : 'denied');
+}
 export function pushSupported() {
-  return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  return !!nativePush() || typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
 
 async function loadConfig(): Promise<NonNullable<Awaited<ReturnType<typeof loadPublicSettings>>['firebase']> | null> {
@@ -17,6 +23,7 @@ const TOKEN_KEY = 'sawqy-push-token';
 /** يطلب الإذن ويسجّل الجهاز في FCM ثم يحفظ الرمز في حساب المستخدم */
 export async function enablePush(): Promise<{ ok: boolean; message: string }> {
   if (!pushSupported()) return { ok: false, message: 'هذا المتصفح لا يدعم إشعارات الجهاز' };
+  if (nativePush()) return enableNative();
   const cfg = await loadConfig();
   if (!cfg) return { ok: false, message: 'إشعارات الجهاز غير مفعّلة حاليًا' };
   const perm = await Notification.requestPermission();
@@ -35,10 +42,23 @@ export async function enablePush(): Promise<{ ok: boolean; message: string }> {
   return { ok: true, message: 'تم تفعيل إشعارات الجهاز ✅' };
 }
 
+async function enableNative(): Promise<{ ok: boolean; message: string }> {
+  const r = await askNativePush();
+  if (!r.granted || !r.device) return { ok: false, message: 'لم يُمنح إذن الإشعارات. فعّله من إعدادات الهاتف ← التطبيقات ← سوقي' };
+  const sb = getSupabase();
+  // فوري عبر Firebase إن كان مهيأً في التطبيق، وإلا يسأل التطبيق الخادم دوريًا وهو مغلق
+  const { error } = r.fcm ? await sb.rpc('register_push_token', { p_token: r.fcm, p_platform: 'android', p_ua: navigator.userAgent.slice(0, 300) }) : await sb.rpc('register_app_device', { p_token: r.device });
+  if (error) return { ok: false, message: errorMessage(error) };
+  try { localStorage.setItem(TOKEN_KEY, r.fcm ?? `device:${r.device}`); } catch { /* ignore */ }
+  return { ok: true, message: 'تم تفعيل إشعارات الجهاز' };
+}
+
 export async function disablePush() {
   let token: string | null = null;
   try { token = localStorage.getItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ }
-  if (token) await getSupabase().rpc('unregister_push_token', { p_token: token });
+  if (token?.startsWith('device:')) await getSupabase().rpc('unregister_app_device', { p_token: token.slice(7) });
+  else if (token) await getSupabase().rpc('unregister_push_token', { p_token: token });
+  if (nativePush()) { nativePush()!.disablePush?.(); return; }
   try {
     const { getApps } = await import('firebase/app');
     const { getMessaging, deleteToken } = await import('firebase/messaging');
@@ -47,5 +67,5 @@ export async function disablePush() {
 }
 
 export function pushEnabledLocally() {
-  try { return typeof Notification !== 'undefined' && Notification.permission === 'granted' && !!localStorage.getItem(TOKEN_KEY); } catch { return false; }
+  try { return pushPermission() === 'granted' && !!localStorage.getItem(TOKEN_KEY); } catch { return false; }
 }

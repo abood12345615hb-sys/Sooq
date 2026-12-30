@@ -7,6 +7,7 @@ import { getSupabase } from '@/lib/supabase/client';
 import { useSession } from '@/hooks/use-session';
 import { storeSchema, firstError } from '@/lib/validation';
 import { errorMessage, slugify } from '@/lib/utils';
+import { SellerPlans } from '@/components/auth/seller-plans';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select, Textarea } from '@/components/ui/field';
 import { IconTile } from '@/components/ui/misc';
@@ -17,6 +18,8 @@ export default function SellPage() {
   const [cities, setCities] = useState<{ id: number; name_ar: string; governorates: { name_ar: string } }[]>([]);
   const [f, setF] = useState({ name: '', slug: '', phone: '', city_id: '', description: '' });
   const [busy, setBusy] = useState(false);
+  const [plan, setPlan] = useState('');
+  useEffect(() => { setPlan(new URLSearchParams(location.search).get('plan') ?? ''); }, []);
   useEffect(() => {
     getSupabase().from('cities').select('id,name_ar,governorates(name_ar)').order('governorate_id').then(({ data }) => setCities((data as never) ?? []));
   }, []);
@@ -25,12 +28,12 @@ export default function SellPage() {
     const parsed = storeSchema.safeParse(f);
     if (!parsed.success) return toast.error(firstError(parsed));
     setBusy(true);
-    const { error } = await getSupabase().rpc('become_seller', { p_name: parsed.data.name, p_slug: parsed.data.slug, p_phone: parsed.data.phone, p_city: parsed.data.city_id, p_description: parsed.data.description || null });
+    const { error } = await getSupabase().rpc('become_seller', { p_name: parsed.data.name, p_slug: parsed.data.slug, p_phone: parsed.data.phone, p_city: parsed.data.city_id, p_description: parsed.data.description || null, p_mode: plan === 'commission' ? 'commission' : 'plan', p_plan: plan === 'commission' ? null : Number(plan) });
     setBusy(false);
     if (error) return toast.error(errorMessage(error));
-    toast.success('تم إرسال طلبك! سنراجعه قريبًا.');
+    toast.success('تم إرسال طلبك! سنراجعه قريبًا.' + (plan === 'commission' ? '' : ' أكمل الآن دفع الباقة'));
     await refresh();
-    router.push('/merchant');
+    router.push(plan === 'commission' ? '/merchant' : `/merchant/subscription?plan=${plan}`);
   }
 
   return (
@@ -48,7 +51,7 @@ export default function SellPage() {
       <div className="card space-y-4 p-6">
         <h2 className="text-xl font-bold">بيانات المتجر</h2>
         <Field label="اسم المتجر"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-        <Field label="رابط المتجر (بالإنجليزية)" hint={`sawqy.com/s/${f.slug || 'my-store'}`}>
+        <Field label="رابط المتجر (بالإنجليزية)" hint={`sooq-tau.vercel.app/s/${f.slug || 'my-store'}`}>
           <Input dir="ltr" className="text-left" value={f.slug} onChange={(e) => setF({ ...f, slug: slugify(e.target.value) })} placeholder="my-store" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -56,7 +59,8 @@ export default function SellPage() {
           <Field label="المدينة"><Select value={f.city_id} onChange={(e) => setF({ ...f, city_id: e.target.value })}><option value="">اختر</option>{cities.map((c) => <option key={c.id} value={c.id}>{c.governorates?.name_ar} — {c.name_ar}</option>)}</Select></Field>
         </div>
         <Field label="نبذة عن المتجر"><Textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} maxLength={2000} /></Field>
-        <Button className="w-full" size="lg" loading={busy} onClick={submit}>إرسال طلب الانضمام</Button>
+        <div><p className="label">نظام المتجر</p><SellerPlans value={plan} onChange={setPlan} /></div>
+        <Button className="w-full" size="lg" loading={busy} disabled={!plan} onClick={submit}>إرسال طلب الانضمام</Button>
         <p className="text-center text-xs text-ink-muted">تتم مراجعة كل متجر من فريق الإدارة قبل التفعيل.</p>
       </div>
     </div>

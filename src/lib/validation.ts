@@ -7,6 +7,8 @@ export const loginSchema = z.object({
   password: z.string().min(8, 'كلمة المرور 8 أحرف على الأقل').max(72),
 });
 export const registerSchema = loginSchema.extend({
+  // Gmail لا يقبل اسمًا أقصر من 6 أحرف، والخادم يرفضه لاحقًا برسالة غير مفهومة
+  email: loginSchema.shape.email.refine((v) => { const [n, d] = v.trim().toLowerCase().split('@'); return d !== 'gmail.com' || n.split('+')[0].replace(/\./g, '').length >= 6; }, 'بريد Gmail هذا غير صحيح: الاسم قبل @ لا يقل عن 6 أحرف'),
   full_name: z.string().trim().min(2, 'الاسم قصير جدًا').max(120),
 });
 export const addressSchema = z.object({

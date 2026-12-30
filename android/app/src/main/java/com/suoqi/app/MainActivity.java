@@ -47,7 +47,7 @@ import java.util.List;
 
 /** سوقي في نافذته الخاصة، بلا اعتماد على Chrome. لا يفتح داخله إلا موقع سوقي الرسمي، وكل رابط آخر يخرج إلى تطبيقه */
 public class MainActivity extends Activity {
-    private static final int PICK = 1, SAVE = 2;
+    private static final int PICK = 1, SAVE = 2, NOTIFY = 3;
     private static final String PREFS = "ui", THEME = "theme";
 
     private FrameLayout root;
@@ -113,7 +113,12 @@ public class MainActivity extends Activity {
     private String home() { return getString(R.string.launch_url); }
     private String host() { return Uri.parse(home()).getHost(); }
     private boolean isOurs(Uri u) { return u != null && "https".equals(u.getScheme()) && host().equals(u.getHost()) && u.getUserInfo() == null && (u.getPort() == -1 || u.getPort() == 443); }
-    private Uri ours(Intent i) { return i != null && Intent.ACTION_VIEW.equals(i.getAction()) && isOurs(i.getData()) ? i.getData() : null; }
+    private Uri ours(Intent i) {
+        if (i == null) return null;
+        String link = i.getStringExtra(Notify.LINK); // من الضغط على إشعار
+        if (Notify.safeLink(link)) return Uri.parse("https://" + host() + link);
+        return Intent.ACTION_VIEW.equals(i.getAction()) && isOurs(i.getData()) ? i.getData() : null;
+    }
 
     private void external(Uri u) {
         String scheme = u.getScheme() == null ? "" : u.getScheme();
@@ -220,6 +225,14 @@ public class MainActivity extends Activity {
             final String t = v;
             runOnUiThread(() -> { getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(THEME, t).apply(); paint(t); });
         }
+        @JavascriptInterface public String pushState() { return Notify.state(MainActivity.this); }
+        @JavascriptInterface public void enablePush() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && !Notify.allowed(MainActivity.this)) { Notify.markAsked(MainActivity.this); requestPermissions(new String[] {android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFY); }
+                else pushReady();
+            });
+        }
+        @JavascriptInterface public void disablePush() { runOnUiThread(() -> { InboxJob.cancel(MainActivity.this); Push.stop(MainActivity.this); Notify.forgetDevice(MainActivity.this); }); }
         @JavascriptInterface public void print() {
             runOnUiThread(() -> ((PrintManager) getSystemService(Context.PRINT_SERVICE)).print("سوقي", web.createPrintDocumentAdapter("suoqi"), new PrintAttributes.Builder().build()));
         }
@@ -234,6 +247,25 @@ public class MainActivity extends Activity {
                 try { startActivityForResult(i, SAVE); } catch (ActivityNotFoundException e) { saving = null; toast(R.string.save_failed); }
             });
         }
+    }
+
+    // ---- الإشعارات ----
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == NOTIFY) pushReady();
+    }
+    /** يعيد للموقع نتيجة الإذن ورمز الجهاز ليربطه بحساب المستخدم */
+    private void pushReady() {
+        if (!Notify.allowed(this)) { tellPush("{granted:false}"); return; }
+        Notify.channel(this);
+        String device = Notify.device(this);
+        Push.start(this, fcm -> runOnUiThread(() -> {
+            if (fcm == null) InboxJob.schedule(this); else InboxJob.cancel(this); // لا يصل الإشعار مرتين
+            tellPush("{granted:true,device:'" + device + "'" + (fcm != null && fcm.matches("[A-Za-z0-9_:.-]+") ? ",fcm:'" + fcm + "'" : "") + "}");
+        }));
+    }
+    private void tellPush(String json) {
+        if (isOurs(Uri.parse(String.valueOf(web.getUrl())))) web.evaluateJavascript("window.__suoqiPush&&window.__suoqiPush(" + json + ")", null);
     }
 
     // ---- المظهر ----

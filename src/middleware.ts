@@ -34,7 +34,7 @@ export async function middleware(request: NextRequest) {
   if (!session) {
     const url = request.nextUrl.clone();
     url.pathname = '/auth/login';
-    url.search = `?next=${encodeURIComponent(path)}`;
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
 

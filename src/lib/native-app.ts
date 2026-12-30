@@ -1,5 +1,20 @@
-type Native = { theme(v: string): void; print(): void; saveFile(name: string, type: string, base64: string): void };
-declare global { interface Window { SuoqiApp?: Native } }
+type Native = {
+  theme(v: string): void; print(): void; saveFile(name: string, type: string, base64: string): void;
+  /** من النسخة 1.0.5: إشعارات النظام */
+  pushState?(): 'granted' | 'denied' | 'default'; enablePush?(): void; disablePush?(): void;
+};
+export type NativePush = { granted: boolean; device?: string; fcm?: string };
+declare global { interface Window { SuoqiApp?: Native; __suoqiPush?: (r: NativePush) => void } }
+
+export const nativePush = () => (typeof window !== 'undefined' && window.SuoqiApp?.enablePush ? window.SuoqiApp : null);
+/** يطلب إذن أندرويد ويعيد رمز الجهاز */
+export function askNativePush(): Promise<NativePush> {
+  return new Promise((done) => {
+    const t = setTimeout(() => done({ granted: false }), 120_000);
+    window.__suoqiPush = (r) => { clearTimeout(t); done(r); };
+    window.SuoqiApp!.enablePush!();
+  });
+}
 
 /**
  * داخل تطبيق أندرويد لا يستطيع المتصفح المدمج الطباعة ولا حفظ ملف أنشأته الصفحة (CSV، نسخة احتياطية، صورة QR)،

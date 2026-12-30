@@ -65,7 +65,8 @@ export async function POST(req: Request) {
         token,
         notification: { title, body: text },
         data: { link, title, body: text },
-        android: { priority: 'HIGH', notification: { sound: 'default', click_action: `${site}${link}` } },
+        // بلا click_action: الضغط يفتح التطبيق ومعه link من data
+        android: { priority: 'HIGH', notification: { sound: 'default', channel_id: 'suoqi' } },
         webpush: { headers: { Urgency: 'high' }, notification: { icon: `${site}/icon-192.png`, badge: `${site}/icon-192.png`, dir: 'rtl', lang: 'ar' }, fcm_options: { link: `${site}${link}` } },
       } }),
     }).catch(() => null);

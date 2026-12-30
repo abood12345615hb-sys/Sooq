@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { usePath } from '@/hooks/use-path';
 import { BellRing, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { enablePush, pushEnabledLocally, pushSupported } from '@/lib/push';
+import { enablePush, pushEnabledLocally, pushPermission, pushSupported } from '@/lib/push';
+import { askNativePush, nativePush } from '@/lib/native-app';
 import { useSession } from '@/hooks/use-session';
 import { loadPublicSettings } from '@/hooks/use-settings';
 
@@ -29,13 +30,13 @@ export function PushPrompt() {
   useEffect(() => {
     if (loading || !pushSupported()) return;
     // لا شيء مطلوب: الإذن مرفوض، أو الجهاز مربوط، أو اختار «لاحقًا»
-    const perm = Notification.permission;
+    const perm = pushPermission();
     if (perm === 'denied' || (perm === 'default' && snoozed()) || (perm === 'granted' && (!uid || pushEnabledLocally()))) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     (async () => {
       const s = await loadPublicSettings().catch(() => null);
-      if (cancelled || !s?.firebase?.enabled) return;
+      if (cancelled || (!nativePush() && !s?.firebase?.enabled)) return;
       if (perm === 'granted') {
         // مزامنة صامتة: الإذن موجود لكن الجهاز غير مربوط بالحساب بعد (مثلًا بعد تسجيل الدخول)
         enablePush().catch(() => undefined);
@@ -58,9 +59,9 @@ export function PushPrompt() {
     try {
       if (!user) {
         // الزائر: نطلب الإذن الآن، ويُربط الجهاز تلقائيًا بعد تسجيل الدخول
-        const perm = await Notification.requestPermission();
-        if (perm === 'granted') toast.success('تم السماح بالإشعارات — سجّل الدخول لتصلك تحديثات طلباتك');
-        else toast.error('لم يُمنح الإذن. يمكنك تفعيله لاحقًا من إعدادات المتصفح');
+        const ok = nativePush() ? (await askNativePush()).granted : (await Notification.requestPermission()) === 'granted';
+        if (ok) toast.success('تم السماح بالإشعارات — سجّل الدخول لتصلك تحديثات طلباتك');
+        else toast.error('لم يُمنح الإذن. يمكنك تفعيله لاحقًا من إعدادات الجهاز');
       } else {
         const r = await enablePush();
         (r.ok ? toast.success : toast.error)(r.message);
@@ -91,7 +92,7 @@ export function PushPrompt() {
               <div className="min-w-0 flex-1 pl-6">
                 <p id="push-prompt-title" className="font-bold">فعّل الإشعارات</p>
                 <p className="mt-1 text-sm leading-6 text-ink-soft">
-                  تصلك تحديثات طلباتك والعروض الجديدة فورًا، حتى والتطبيق مغلق.
+                  تصلك تحديثات طلباتك والعروض الجديدة، حتى والتطبيق مغلق.
                 </p>
               </div>
             </div>

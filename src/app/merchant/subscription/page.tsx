@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BadgePercent, CalendarClock, CircleDashed, Megaphone } from 'lucide-react';
 import { getSupabase } from '@/lib/supabase/client';
 import { useMerchant } from '@/hooks/use-merchant';
@@ -32,6 +32,13 @@ export default function MerchantSubscription() {
     if (error) throw error;
     return data as Data;
   }, [store?.id]);
+  // قادم من صفحة فتح المتجر بباقة اختارها: نفتح الدفع مباشرة، مرة واحدة
+  useEffect(() => {
+    const p = d?.plans.find((x) => String(x.id) === new URLSearchParams(location.search).get('plan'));
+    if (!p) return;
+    history.replaceState(history.state, '', location.pathname);
+    if (p.price > 0 && !d!.requests.some((r) => r.kind === 'plan' && r.status === 'submitted')) setPay({ kind: 'plan', plan: p.id, amount: p.price, title: `اشتراك ${p.name}` });
+  }, [d]);
   if (!can('finance')) return <p className="card p-6 text-ink-soft">يدير الاشتراك من لديه صلاحية المالية في المتجر.</p>;
   if (loading && !d) return <Skeleton className="h-96" />;
   if (!d) return <p className="card p-6 text-red-600">{error}</p>;

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Banknote, Coins, Percent, Plus, ShieldCheck, Trash2, Truck } from 'lucide-react';
+import { Banknote, Coins, Percent, Plus, ShieldCheck, Trash2, Truck, Store as StoreIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { getSupabase } from '@/lib/supabase/client';
 import { useQuery } from '@/hooks/use-query';
@@ -14,7 +14,7 @@ import { Field, Input } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/misc';
 
 const KEYS = ['public_payment_methods', 'public_whatsapp_number', 'public_support_phone', 'payment_window_minutes', 'cod_max_amount', 'public_cod_governorates', 'public_hub_enabled',
-  'public_pickup_enabled', 'public_pickup_fee', 'hub_allow_partial', 'batch_cycle_minutes', 'merchant_sla_hours', 'settlement_hold_days', 'admin_mfa_required', 'commission_base'];
+  'public_pickup_enabled', 'public_pickup_fee', 'hub_allow_partial', 'batch_cycle_minutes', 'merchant_sla_hours', 'settlement_hold_days', 'admin_mfa_required', 'commission_base', 'public_merchant_signup'];
 const NUMS: [string, string, string][] = [
   ['payment_window_minutes', 'مهلة الدفع المسبق (دقائق)', 'يُلغى الطلب غير المدفوع تلقائيًا بعدها ويُعاد المخزون'],
   ['cod_max_amount', 'أقصى مبلغ للدفع عند الاستلام (0 = بلا حد)', ''],
@@ -133,6 +133,8 @@ export function PlatformSettings() {
         <Button loading={busy === 'com'} onClick={() => save(['commission_base'], 'com')}>حفظ أساس العمولة</Button>
       </section>
 
+      <MerchantSignup value={v.public_merchant_signup} onChange={(x) => setV({ ...v, public_merchant_signup: x })} busy={busy === 'join'} onSave={() => save(['public_merchant_signup'], 'join')} />
+
       <section className="card space-y-3 p-5">
         <h2 className="flex items-center gap-2 font-bold"><ShieldCheck className="h-5 w-5 text-brand-600" /> الأمان</h2>
         {bool('admin_mfa_required', 'إلزام التحقق الثنائي لكل حسابات الإدارة', 'لن تعمل أي صلاحية إدارية دون رمز التطبيق. فعّله لحسابك أولًا.')}
@@ -176,6 +178,24 @@ function Currencies() {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+type Join = { commission: boolean; plans: boolean; rate: number };
+/** ما يراه من ينشئ حساب تاجر: العمولة أو الباقات أو كلاهما */
+function MerchantSignup({ value, onChange, onSave, busy }: { value: unknown; onChange: (v: Join) => void; onSave: () => void; busy: boolean }) {
+  const j: Join = { commission: true, plans: true, rate: 10, ...((value ?? {}) as Partial<Join>) };
+  const [rate, setRate] = useState(String(j.rate));
+  const bad = rate === '' || Number(rate) > 50;
+  return (
+    <section className="card space-y-3 p-5">
+      <h2 className="flex items-center gap-2 font-bold"><StoreIcon className="h-5 w-5 text-brand-600" /> انضمام التجار</h2>
+      <p className="text-xs text-ink-muted">الخيارات التي تظهر في صفحة إنشاء حساب تاجر. الباقات تُضاف من «المالية ← باقات الاشتراك»، ولا تظهر الباقة المتوقفة.</p>
+      {([['commission', 'الانضمام بالعمولة'], ['plans', 'الانضمام بباقة اشتراك']] as const).map(([k, l]) => <label key={k} className="flex items-center gap-2 rounded-xl bg-mist p-3 text-sm font-medium"><input type="checkbox" checked={j[k]} onChange={(e) => onChange({ ...j, [k]: e.target.checked })} /> {l}</label>)}
+      <Field label="عمولة المتجر الجديد %" hint="تسري على من ينضم بعد الحفظ، وعلى الباقة التي لا تحدد عمولة" error={bad ? 'بين 0 و50' : null}><Input inputMode="decimal" value={rate} onChange={(e) => { const r = e.target.value.replace(/[^\d.]/g, '').slice(0, 5); setRate(r); if (r !== '' && Number(r) <= 50) onChange({ ...j, rate: Number(r) }); }} /></Field>
+      <Button loading={busy} disabled={bad || (!j.commission && !j.plans)} onClick={onSave}>حفظ خيارات الانضمام</Button>
+      {!j.commission && !j.plans && <p className="text-xs text-red-600">فعّل خيارًا واحدًا على الأقل.</p>}
     </section>
   );
 }
