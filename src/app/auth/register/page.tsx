@@ -8,6 +8,7 @@ import { getSupabase } from '@/lib/supabase/client';
 import { registerSchema, firstError } from '@/lib/validation';
 import { authRedirect, cn, errorMessage, safeNext } from '@/lib/utils';
 import { SellerPlans } from '@/components/auth/seller-plans';
+import { GoogleButton } from '@/components/auth/google-button';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 
@@ -97,6 +98,7 @@ function RegisterForm() {
         </>
       ) : <>
       {seller && <button type="button" onClick={() => setStep('plan')} className="flex items-center gap-1.5 text-sm font-bold text-brand-600"><ArrowRight className="h-4 w-4" />تغيير النظام المختار</button>}
+      <GoogleButton next={next} label={seller ? 'تاجر جديد بحساب Google' : undefined} />
       <Field label="الاسم الكامل"><Input autoComplete="name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
       <Field label="البريد الإلكتروني"><Input type="email" autoComplete="email" dir="ltr" className="text-left" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
       <Field label="كلمة المرور" hint="8 أحرف على الأقل"><Input type="password" autoComplete="new-password" dir="ltr" className="text-left" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></Field>

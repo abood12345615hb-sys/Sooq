@@ -49,6 +49,11 @@ public class LaunchTest {
         for (String bad : new String[] {"https://evil.com/", "https://sooq-tau.vercel.app.evil.com/", "https://sooq-tau.vercel.app@evil.com/", "http://sooq-tau.vercel.app/", "javascript:alert(1)"})
             assertTrue(bad, shadowOf(web(open(new Intent(Intent.ACTION_VIEW, Uri.parse(bad))))).getLastLoadedUrl().startsWith("https://sooq-tau.vercel.app/?source=app"));
     }
+    @Test public void googleSignInComesBack() {
+        assertEquals("https://sooq-tau.vercel.app/auth/callback?code=a-1&next=%2Fsell%3Fplan%3D2", shadowOf(web(open(new Intent(Intent.ACTION_VIEW, Uri.parse("suoqi://auth/callback?code=a-1&next=%2Fsell%3Fplan%3D2"))))).getLastLoadedUrl());
+        for (String bad : new String[] {"suoqi://evil/callback?code=1", "suoqi://auth/admin", "suoqi://auth/callback/../x"})
+            assertTrue(bad, shadowOf(web(open(new Intent(Intent.ACTION_VIEW, Uri.parse(bad))))).getLastLoadedUrl().startsWith("https://sooq-tau.vercel.app/?source=app"));
+    }
     @Test public void otherSitesLeaveTheApp() {
         MainActivity a = open(new Intent(Intent.ACTION_MAIN)); WebView w = web(a);
         assertFalse(leaves(w, "https://sooq-tau.vercel.app/cart"));

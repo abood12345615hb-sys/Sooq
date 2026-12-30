@@ -9,7 +9,7 @@ const OTP_TYPES: EmailOtpType[] = ['signup', 'invite', 'magiclink', 'recovery', 
  * تبادل رابط البريد (تأكيد الحساب / استعادة كلمة المرور) بجلسة.
  * يدعم صيغتين:
  *  - token_hash + type: تعمل حتى لو فُتح الرابط من متصفح أو جهاز آخر (موصى بها)
- *  - code (PKCE): تتطلب فتح الرابط من نفس المتصفح الذي أنشأ الطلب
+ *  - code (PKCE): الدخول بحساب Google وروابط البريد القديمة؛ تتطلب فتح الرابط من نفس المتصفح الذي أنشأ الطلب
  */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
@@ -18,12 +18,19 @@ export async function GET(request: NextRequest) {
   const tokenHash = url.searchParams.get('token_hash');
   const type = url.searchParams.get('type') as EmailOtpType | null;
   const sb = await getServerSupabase();
+  // إلغاء الدخول بحساب Google أو رفضه؛ أما رابط البريد المنتهي (otp_expired) فله رسالته
+  if (url.searchParams.get('error')) return NextResponse.redirect(new URL(`/auth/login?error=${url.searchParams.get('error_code')?.startsWith('otp') ? 'link' : 'google'}&next=${encodeURIComponent(next)}`, url.origin));
 
   if (tokenHash && type && OTP_TYPES.includes(type)) {
     const { error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type });
     if (!error) return NextResponse.redirect(new URL(type === 'recovery' ? '/auth/update-password' : next, url.origin));
   } else if (code) {
     const { error } = await sb.auth.exchangeCodeForSession(code);
+    if (!error) {
+      // من فعّل التحقق الثنائي يُسأل عن رمزه هنا أيضًا، كالدخول بكلمة المرور
+      const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') return NextResponse.redirect(new URL(`/auth/login?mfa=1&next=${encodeURIComponent(next)}`, url.origin));
+    }
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
   }
   // الحساب غالبًا تأكّد بالفعل حتى لو فشل التبادل (فُتح من متصفح آخر) — نوجّه لتسجيل الدخول

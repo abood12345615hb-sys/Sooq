@@ -8,6 +8,7 @@ import { getSupabase } from '@/lib/supabase/client';
 import { verifyAnyAuthenticator } from '@/lib/mfa';
 import { loginSchema, firstError } from '@/lib/validation';
 import { authRedirect, errorMessage, safeNext } from '@/lib/utils';
+import { GoogleButton } from '@/components/auth/google-button';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 
@@ -16,11 +17,12 @@ function LoginForm() {
   const params = useSearchParams();
   const next = safeNext(params.get('next'));
   const linkError = params.get('error') === 'link';
+  const googleError = params.get('error') === 'google';
   const [form, setForm] = useState({ email: '', password: '' });
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mfa, setMfa] = useState(false);
+  const [mfa, setMfa] = useState(params.get('mfa') === '1');
   const [code, setCode] = useState('');
   const [unconfirmed, setUnconfirmed] = useState(false);
 
@@ -92,6 +94,7 @@ function LoginForm() {
         <h1 className="text-[28px] font-bold md:text-4xl">مرحبًا بك في سوقي</h1>
         <p className="mt-2 text-ink-soft">سجّل دخولك لمتابعة طلباتك وسلتك ومتاجرك المفضلة.</p>
       </div>
+      <GoogleButton next={next} />
       <Field label="البريد الإلكتروني">
         <div className="relative">
           <Mail className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
@@ -108,6 +111,7 @@ function LoginForm() {
       <div className="flex justify-end"><Link href="/auth/forgot" className="text-sm font-semibold text-brand-600">نسيت كلمة المرور؟</Link></div>
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">{error}</p>}
       {linkError && !error && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">انتهت صلاحية الرابط أو فُتح من متصفح آخر. إن كنت أكّدت بريدك فسجّل الدخول مباشرة، وإلا أعد طلب رابط جديد.</p>}
+      {googleError && !error && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">لم يكتمل الدخول بحساب Google. حاول مرة أخرى أو ادخل بالبريد.</p>}
       {unconfirmed && <button type="button" onClick={resend} disabled={loading} className="w-full rounded-xl border border-brand-200 p-2.5 text-sm font-bold text-brand-700 hover:bg-brand-50">إعادة إرسال رابط التفعيل</button>}
       <Button className="h-14 w-full rounded-2xl text-base" variant="accent" loading={loading}>تسجيل الدخول</Button>
       <div className="flex items-center gap-3 text-xs text-ink-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">أو</div>

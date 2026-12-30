@@ -34,6 +34,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${host}" />
             </intent-filter>
+            <!-- العودة من متصفح الهاتف بعد الدخول بحساب Google -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="suoqi" android:host="auth" android:path="/callback" />
+            </intent-filter>
         </activity>
 
         <!-- يسأل عن الإشعارات الجديدة والتطبيق مغلق -->

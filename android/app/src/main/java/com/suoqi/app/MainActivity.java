@@ -117,6 +117,10 @@ public class MainActivity extends Activity {
         if (i == null) return null;
         String link = i.getStringExtra(Notify.LINK); // من الضغط على إشعار
         if (Notify.safeLink(link)) return Uri.parse("https://" + host() + link);
+        Uri d = i.getData();
+        // suoqi://auth/callback فقط: لا يفتح أي صفحة أخرى، والموقع يتحقق من الرمز
+        if (Intent.ACTION_VIEW.equals(i.getAction()) && d != null && "suoqi".equals(d.getScheme()) && "auth".equals(d.getHost()) && "/callback".equals(d.getPath()))
+            return new Uri.Builder().scheme("https").authority(host()).path("/auth/callback").encodedQuery(d.getEncodedQuery()).build();
         return Intent.ACTION_VIEW.equals(i.getAction()) && isOurs(i.getData()) ? i.getData() : null;
     }
 
