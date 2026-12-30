@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { getServerSupabase } from '@/lib/supabase/server';
+import { accountData, landing } from '@/lib/account-type';
 import { safeNext } from '@/lib/utils';
 
 const OTP_TYPES: EmailOtpType[] = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'];
@@ -23,15 +24,17 @@ export async function GET(request: NextRequest) {
 
   if (tokenHash && type && OTP_TYPES.includes(type)) {
     const { error } = await sb.auth.verifyOtp({ token_hash: tokenHash, type });
-    if (!error) return NextResponse.redirect(new URL(type === 'recovery' ? '/auth/update-password' : next, url.origin));
+    if (!error) return NextResponse.redirect(new URL(type === 'recovery' ? '/auth/update-password' : await landing(sb, next), url.origin));
   } else if (code) {
     const { error } = await sb.auth.exchangeCodeForSession(code);
     if (!error) {
+      // اختار «تاجر» قبل الدخول بحساب Google: نحفظ نوع الحساب والنظام الذي اختاره
+      if (url.searchParams.get('as') === 'seller') await sb.auth.updateUser({ data: accountData(true, new URL(next, url.origin).searchParams.get('plan')) });
       // من فعّل التحقق الثنائي يُسأل عن رمزه هنا أيضًا، كالدخول بكلمة المرور
       const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
       if (aal?.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') return NextResponse.redirect(new URL(`/auth/login?mfa=1&next=${encodeURIComponent(next)}`, url.origin));
     }
-    if (!error) return NextResponse.redirect(new URL(next, url.origin));
+    if (!error) return NextResponse.redirect(new URL(await landing(sb, next), url.origin));
   }
   // الحساب غالبًا تأكّد بالفعل حتى لو فشل التبادل (فُتح من متصفح آخر) — نوجّه لتسجيل الدخول
   return NextResponse.redirect(new URL('/auth/login?error=link', url.origin));

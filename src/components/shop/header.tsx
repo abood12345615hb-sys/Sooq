@@ -10,6 +10,7 @@ import { SearchBar } from './search-bar';
 import { LocationPill } from './location-pill';
 import { useCartStore } from '@/stores/cart-store';
 import { useSession } from '@/hooks/use-session';
+import { sellPath } from '@/lib/account-type';
 import { disablePush } from '@/lib/push';
 import { getSupabase } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
@@ -22,7 +23,7 @@ export function Header() {
   const showSearch = SEARCH_ON.some((r) => r.test(path));
   const count = useCartStore((s) => s.count);
   const pulse = useCartStore((s) => s.pulse);
-  const { user, ctx, isAdmin, isStaff, isMerchant, isCourier, isHub, isContent } = useSession();
+  const { user, ctx, isAdmin, isStaff, isMerchant, isSeller, isCourier, isHub, isContent } = useSession();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   const router = useRouter();
@@ -98,7 +99,7 @@ export function Header() {
                     {isCourier && <MenuLink href="/courier" icon={<Truck />} onClick={() => setMenu(false)}>تطبيق المندوب</MenuLink>}
                     {isHub && <MenuLink href="/hub" icon={<Boxes />} onClick={() => setMenu(false)}>مركز التجميع</MenuLink>}
                     {isMerchant && <MenuLink href="/merchant" icon={<Store />} onClick={() => setMenu(false)}>لوحة التاجر</MenuLink>}
-                    {!isMerchant && <MenuLink href="/sell" icon={<Store />} onClick={() => setMenu(false)}>افتح متجرك على سوقي</MenuLink>}
+                    {isSeller && !isMerchant && <MenuLink href={sellPath(user)} icon={<Store />} onClick={() => setMenu(false)}>افتح متجرك على سوقي</MenuLink>}
                     {(isAdmin || isStaff || isContent) && <MenuLink href={isStaff ? '/admin' : '/admin/content'} icon={isAdmin ? <ShieldCheck /> : <LayoutDashboard />} onClick={() => setMenu(false)}>لوحة الإدارة</MenuLink>}
                     <button onClick={signOut} className="flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm text-red-600 hover:bg-red-50">
                       <LogOut className="h-4 w-4" /> تسجيل الخروج

@@ -4,6 +4,7 @@ import { BadgePercent, BarChart3, Boxes, Package, Settings, ShoppingCart, Rotate
 import { DashboardShell } from '@/components/dashboard/shell';
 import { MerchantProvider, useMerchant } from '@/hooks/use-merchant';
 import { useSession } from '@/hooks/use-session';
+import { sellPath } from '@/lib/account-type';
 import { Skeleton, EmptyState } from '@/components/ui/misc';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/badge';
@@ -54,10 +55,11 @@ function Inner({ children }: { children: React.ReactNode }) {
 }
 
 export default function MerchantLayout({ children }: { children: React.ReactNode }) {
-  const { loading, isMerchant } = useSession();
+  const { user, loading, isMerchant, isSeller } = useSession();
   if (loading) return <div className="p-8"><Skeleton className="h-96" /></div>;
+  if (!isMerchant && !isSeller) return <div className="container py-16"><EmptyState icon={<Store />} title="هذه الصفحة للتجار" text="لا يوجد متجر مرتبط بحسابك." action={<Link href="/"><Button>العودة للتسوق</Button></Link>} /></div>;
   if (!isMerchant) {
-    return <div className="container py-16"><EmptyState icon={<Store />} title="ليس لديك متجر بعد" text="افتح متجرك على سوقي وابدأ البيع." action={<Link href="/sell"><Button>افتح متجرك</Button></Link>} /></div>;
+    return <div className="container py-16"><EmptyState icon={<Store />} title="ليس لديك متجر بعد" text="افتح متجرك على سوقي وابدأ البيع." action={<Link href={sellPath(user)}><Button>افتح متجرك</Button></Link>} /></div>;
   }
   return <MerchantProvider><Inner>{children}</Inner></MerchantProvider>;
 }

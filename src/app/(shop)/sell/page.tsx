@@ -10,11 +10,15 @@ import { errorMessage, slugify } from '@/lib/utils';
 import { SellerPlans } from '@/components/auth/seller-plans';
 import { Button } from '@/components/ui/button';
 import { Field, Input, Select, Textarea } from '@/components/ui/field';
-import { IconTile } from '@/components/ui/misc';
+import { IconTile, Skeleton } from '@/components/ui/misc';
 
 export default function SellPage() {
   const router = useRouter();
-  const { refresh } = useSession();
+  const { user, ctx, isSeller, isMerchant, refresh } = useSession();
+  // حساب العميل لا تظهر له هذه الصفحة؛ ننتظر تحميل الحساب كاملًا قبل الحكم
+  const allowed = isSeller || isMerchant;
+  const denied = !!user && !!ctx && !allowed;
+  useEffect(() => { if (denied) router.replace('/'); }, [denied, router]);
   const [cities, setCities] = useState<{ id: number; name_ar: string; governorates: { name_ar: string } }[]>([]);
   const [f, setF] = useState({ name: '', slug: '', phone: '', city_id: '', description: '' });
   const [busy, setBusy] = useState(false);
@@ -36,6 +40,7 @@ export default function SellPage() {
     router.push(plan === 'commission' ? '/merchant' : `/merchant/subscription?plan=${plan}`);
   }
 
+  if (!allowed) return <div className="container py-10"><Skeleton className="h-96" /></div>;
   return (
     <div className="container grid gap-8 py-10 lg:grid-cols-2">
       <div>

@@ -17,7 +17,7 @@ const googleOn = () => cached<boolean>('google-login', 10 * 60_000, async () => 
   return !!((await r.json()) as { external?: { google?: boolean } }).external?.google;
 });
 
-export function GoogleButton({ next, label = 'المتابعة بحساب Google' }: { next: string; label?: string }) {
+export function GoogleButton({ next, seller, label = 'المتابعة بحساب Google' }: { next: string; seller?: boolean; label?: string }) {
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -34,7 +34,7 @@ export function GoogleButton({ next, label = 'المتابعة بحساب Google
     setBusy(true);
     // Google يرفض الدخول داخل نافذة التطبيق، فيفتح التطبيق متصفح الهاتف ثم تعيده صفحة /auth/return
     const path = installedCode() !== null ? '/auth/return' : '/auth/callback';
-    const { error } = await getSupabase().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}${path}?next=${encodeURIComponent(next)}`, queryParams: { prompt: 'select_account' } } });
+    const { error } = await getSupabase().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}${path}?next=${encodeURIComponent(next)}${seller ? '&as=seller' : ''}`, queryParams: { prompt: 'select_account' } } });
     if (error) { setBusy(false); toast.error(errorMessage(error)); }
   }
   return (

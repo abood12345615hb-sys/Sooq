@@ -6,11 +6,12 @@ import type { MyContext } from '@/lib/types';
 import { useCartStore } from '@/stores/cart-store';
 import { mergeCart, toBrief, type CartBrief } from '@/lib/api/cart';
 import { clearCache } from '@/lib/client-cache';
+import { isSellerAccount } from '@/lib/account-type';
 
 type SessionValue = {
   user: User | null; ctx: MyContext; loading: boolean;
   refresh: () => Promise<void>;
-  isAdmin: boolean; isStaff: boolean; isMerchant: boolean; isCourier: boolean; isHub: boolean; isFinance: boolean; isContent: boolean;
+  isAdmin: boolean; isStaff: boolean; isMerchant: boolean; isCourier: boolean; isHub: boolean; isFinance: boolean; isContent: boolean; isSeller: boolean;
 };
 const SessionContext = createContext<SessionValue | null>(null);
 
@@ -120,6 +121,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       isFinance: roles.some((r) => ['finance', 'admin', 'super_admin'].includes(r)),
       isContent: roles.some((r) => ['content', 'admin', 'super_admin'].includes(r)),
       isMerchant: (ctx?.stores?.length ?? 0) > 0,
+      isSeller: isSellerAccount(user),
     };
   }, [user, ctx, loading, refresh]);
 
