@@ -77,7 +77,6 @@ function RegisterForm() {
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-glow"><MailCheck className="h-10 w-10" /></div>
         <h1 className="mt-6 text-2xl font-extrabold">تحقق من بريدك</h1>
         <p className="mt-2 text-ink-soft">أرسلنا رسالة التفعيل إلى <b dir="ltr">{form.email}</b></p>
-        <p className="mt-4 rounded-2xl bg-amber-50 p-3 text-sm leading-6 text-amber-700">لم تجدها في الوارد؟ ابحث عن رسالة من «سوقي» في مجلد <b>الرسائل غير المرغوب فيها (Spam)</b>.</p>
         <p className="mb-3 mt-5 text-sm text-ink-soft">اكتب الرمز الذي في الرسالة، أو افتح الرابط إن وجدته فيها.</p>
         <ConfirmCode email={form.email} onDone={() => { toast.success('تم تفعيل حسابك، أهلًا بك'); router.replace(next); router.refresh(); }} />
         <button type="button" disabled={loading} onClick={() => enter(false)} className="mt-4 py-2 text-sm font-bold text-brand-600">فعّلت حسابي من الرابط، متابعة</button>
