@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
 
 /** تفعيل الحساب برمز من البريد: يُدخل العميل مباشرة حيث هو (الموقع أو التطبيق) دون فتح رابط في متصفح آخر */
-export function ConfirmCode({ email, onDone }: { email: string; onDone: () => void }) {
+export function ConfirmCode({ email, onDone }: { email: string; onDone: () => void | Promise<void> }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -15,7 +15,7 @@ export function ConfirmCode({ email, onDone }: { email: string; onDone: () => vo
     setBusy(true); setError(null);
     try {
       const { error } = await getSupabase().auth.verifyOtp({ email: email.trim(), token: code, type: 'email' });
-      if (!error) return onDone();
+      if (!error) return await onDone();
       setCode('');
       setError(/expired|invalid/i.test(error.message) ? 'الرمز غير صحيح أو انتهت صلاحيته. استخدم الرمز من أحدث رسالة' : errorMessage(error));
     } catch (e) { setError(errorMessage(e)); }

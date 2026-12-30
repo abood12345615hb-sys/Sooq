@@ -45,6 +45,16 @@ function RegisterForm() {
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
   }, [sent, enter]);
+  /**
+   * من سجّل سابقًا ولم يفعّل ثم أعاد التسجيل تبقى له كلمة المرور الأولى في Supabase.
+   * الرمز أثبت أن البريد له، فنعتمد آخر كلمة كتبها. إن كانت نفسها يعيد الخادم same_password وهو المعتاد.
+   */
+  async function confirmed() {
+    const { error } = await getSupabase().auth.updateUser({ password: form.password });
+    if (error && error.code !== 'same_password') toast.error('تم تفعيل حسابك، لكن تعذر حفظ كلمة المرور الجديدة. غيّرها من «الأمان» في حسابك', { duration: 9000 });
+    else toast.success('تم تفعيل حسابك، أهلًا بك');
+    router.replace(next); router.refresh();
+  }
   async function resend() {
     const { error } = await getSupabase().auth.resend({ type: 'signup', email: form.email.trim(), options: { emailRedirectTo: authRedirect(next) } });
     if (error) toast.error(errorMessage(error)); else toast.success('أُعيد إرسال رسالة التفعيل');
@@ -78,7 +88,7 @@ function RegisterForm() {
         <h1 className="mt-6 text-2xl font-extrabold">تحقق من بريدك</h1>
         <p className="mt-2 text-ink-soft">أرسلنا رسالة التفعيل إلى <b dir="ltr">{form.email}</b></p>
         <p className="mb-3 mt-5 text-sm text-ink-soft">اكتب الرمز الذي في الرسالة، أو افتح الرابط إن وجدته فيها.</p>
-        <ConfirmCode email={form.email} onDone={() => { toast.success('تم تفعيل حسابك، أهلًا بك'); router.replace(next); router.refresh(); }} />
+        <ConfirmCode email={form.email} onDone={confirmed} />
         <button type="button" disabled={loading} onClick={() => enter(false)} className="mt-4 py-2 text-sm font-bold text-brand-600">فعّلت حسابي من الرابط، متابعة</button>
         <div className="mt-1 flex justify-center gap-6 text-sm font-bold text-brand-600"><button onClick={resend} className="py-2">إعادة الإرسال</button><button onClick={() => setSent(false)} className="py-2">تعديل البريد</button></div>
       </div>
